@@ -11,7 +11,7 @@ No GitHub token, encryption key, or database contents are sent to the browser.
 
 ## 1. Create the private data repository
 
-In GitHub, create **castelnoleal/instAppedComBase** with visibility **Private**, initialize with a README, and use branch `main`. Do not make this repository public. The GitHub integration available to this session cannot create a new repository or change its visibility, so this one step must be done in GitHub's UI.
+The private repository **castelnoleal/instAppedComBase** is already created and initialized on branch `main`. Keep its visibility set to **Private**.
 
 Create these empty directories by adding a `.gitkeep` file in each:
 - `data/profiles/`
@@ -30,7 +30,7 @@ Records are individually AES-256-GCM encrypted. Do not edit data files manually.
 3. Deploy this `worker/` directory using Wrangler: `cd worker && npx wrangler deploy`. For automated deploys, add GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; `.github/workflows/deploy-community-worker.yml` deploys when Worker files change.
 4. Bind the R2 bucket using the binding name `BUILDS` (already described in wrangler.toml).
 5. Set Worker secrets:
-   - `GITHUB_TOKEN`: fine-grained GitHub PAT, resource owner castelnoleal, repository access limited to **instApped-Community-Data**, permissions **Contents: Read and write** and **Metadata: Read-only**.
+   - `GITHUB_TOKEN`: fine-grained GitHub PAT, resource owner castelnoleal, repository access limited to **instAppedComBase**, permissions **Contents: Read and write** and **Metadata: Read-only**.
    - `DATA_ENCRYPTION_KEY`: base64-encoded 32 random bytes.
    - `SESSION_SECRET`: long random secret (at least 32 random bytes).
 6. Set `ADMIN_EMAILS` as a Worker variable to your trusted admin email address(es), comma-separated.
