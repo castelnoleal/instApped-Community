@@ -9,7 +9,7 @@ A community hub for app creators and testers: public app discovery, creator prof
 - Creator profile editing and app listing management.
 - Test-only requests activate immediately; 1:1 exchange requests require one published app owned by the requester and creator acceptance. Accepting an exchange automatically creates the reciprocal active test assignment.
 - APK, AAB, and ZIP build uploads to a private Supabase Storage bucket, with short-lived signed download links after testing access is granted.
-- Feedback submission from accepted testing requests.
+- Public app-page comment threads plus private tester feedback submission from accepted testing requests.
 - InstApped promotional banner and in-app help panel.
 - Admin navigation for accounts with the admin role.
 
