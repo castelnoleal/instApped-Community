@@ -108,7 +108,7 @@ begin
    if not found then raise exception 'Choose one of your own published apps'; end if;
  elsif p_tester_app_id is not null then raise exception 'A tester app is only allowed for exchanges'; end if;
  if exists(select 1 from public.test_requests where requester_id=auth.uid() and target_app_id=p_target_app_id and status in ('pending','accepted')) then raise exception 'You already have an active request for this app'; end if;
- insert into public.test_requests(requester_id,creator_id,target_app_id,mode,tester_app_id) values(auth.uid(),target.owner_id,p_target_app_id,p_mode,p_tester_app_id) returning id into new_id;
+ insert into public.test_requests(requester_id,creator_id,target_app_id,mode,tester_app_id,status) values(auth.uid(),target.owner_id,p_target_app_id,p_mode,p_tester_app_id,case when p_mode='test_only' then 'accepted' else 'pending' end) returning id into new_id;
  insert into public.notifications(user_id,title,body,href) values(target.owner_id,'New testing request',case when p_mode='exchange' then 'A tester requested a 1:1 app testing exchange.' else 'A tester wants to test your app.' end,'/requests');
  return new_id;
 end; $$;
