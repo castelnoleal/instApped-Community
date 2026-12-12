@@ -45,6 +45,13 @@ create table if not exists public.test_requests (
   constraint no_self_test check (requester_id <> creator_id),
   constraint exchange_requires_app check ((mode='test_only' and tester_app_id is null) or (mode='exchange' and tester_app_id is not null))
 );
+create table if not exists public.app_comments (
+  id uuid primary key default gen_random_uuid(),
+  app_id uuid not null references public.apps(id) on delete cascade,
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
 create table if not exists public.feedback (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null references public.test_requests(id) on delete cascade,
@@ -77,6 +84,7 @@ alter table public.profiles enable row level security;
 alter table public.apps enable row level security;
 alter table public.test_requests enable row level security;
 alter table public.feedback enable row level security;
+alter table public.app_comments enable row level security;
 alter table public.notifications enable row level security;
 
 create policy "profiles readable by community" on public.profiles for select using (true);
@@ -87,6 +95,9 @@ create policy "owners update apps" on public.apps for update using (owner_id=aut
 create policy "owners delete apps" on public.apps for delete using (owner_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create policy "participants read requests" on public.test_requests for select using (requester_id=auth.uid() or creator_id=auth.uid());
 create policy "admins read all requests" on public.test_requests for select using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
+create policy "read comments on public apps" on public.app_comments for select using (exists(select 1 from public.apps a where a.id=app_id and a.is_published=true) or author_id=auth.uid() or exists(select 1 from public.apps a where a.id=app_id and a.owner_id=auth.uid()));
+create policy "signed in users comment on public apps" on public.app_comments for insert with check (author_id=auth.uid() and exists(select 1 from public.apps a where a.id=app_id and a.is_published=true));
+create policy "authors delete own comments" on public.app_comments for delete using (author_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create policy "participants read feedback" on public.feedback for select using (author_id=auth.uid() or exists(select 1 from public.test_requests r where r.id=request_id and (r.requester_id=auth.uid() or r.creator_id=auth.uid())));
 create policy "admins read all feedback" on public.feedback for select using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create policy "active testers submit feedback" on public.feedback for insert with check (author_id=auth.uid() and exists(select 1 from public.test_requests r where r.id=request_id and r.requester_id=auth.uid() and r.target_app_id=app_id and r.status='accepted'));
