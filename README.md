@@ -24,6 +24,10 @@ The browser never receives a GitHub token, encryption key, or direct access to t
 - Admin role derived from the Worker-side `ADMIN_EMAILS` allowlist.
 - AES-GCM encryption for each GitHub-stored JSON record.
 
+## Private data repository
+
+The private database repository is [castelnoleal/instAppedComBase](https://github.com/castelnoleal/instAppedComBase). The Worker configuration points to this repository; keep it private.
+
 ## Deployment
 
 Follow [worker/README.md](worker/README.md) carefully. The private GitHub data repository must be created before the API can read/write records. Set the Worker API URL in the frontend's first-run connection screen.
