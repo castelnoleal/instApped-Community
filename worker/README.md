@@ -13,7 +13,7 @@ No GitHub token, encryption key, or database contents are sent to the browser.
 
 The private repository **castelnoleal/instAppedComBase** is already created and initialized on branch `main`. Keep its visibility set to **Private**.
 
-Create these empty directories by adding a `.gitkeep` file in each:
+The initial collection directories have already been created:
 - `data/profiles/`
 - `data/apps/`
 - `data/test_requests/`
