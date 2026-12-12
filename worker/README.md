@@ -3,7 +3,7 @@
 ## Architecture
 
 - `instApped-Community` (public): static frontend and Worker source.
-- `instApped-Community-Data` (private): encrypted JSON records only.
+- `instAppedComBase` (private): encrypted JSON records only.
 - Cloudflare Worker: authentication, authorization, encryption, GitHub API access.
 - Cloudflare R2: private APK/AAB/ZIP binaries. GitHub is not suitable for large binary uploads.
 
@@ -11,7 +11,7 @@ No GitHub token, encryption key, or database contents are sent to the browser.
 
 ## 1. Create the private data repository
 
-In GitHub, create **castelnoleal/instApped-Community-Data** with visibility **Private**, initialize with a README, and use branch `main`. Do not make this repository public. The GitHub integration available to this session cannot create a new repository or change its visibility, so this one step must be done in GitHub's UI.
+In GitHub, create **castelnoleal/instAppedComBase** with visibility **Private**, initialize with a README, and use branch `main`. Do not make this repository public. The GitHub integration available to this session cannot create a new repository or change its visibility, so this one step must be done in GitHub's UI.
 
 Create these empty directories by adding a `.gitkeep` file in each:
 - `data/profiles/`
