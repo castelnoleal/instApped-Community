@@ -8,6 +8,7 @@ GITHUB_DATA_REPO = "instAppedComBase"
 GITHUB_DATA_BRANCH = "main"
 # Administrator allowlist; this is a non-secret configuration value.
 ADMIN_EMAILS = "instapped@gmail.com"
+FRONTEND_ORIGIN = "https://instapped-community.pages.dev"
 
 [[r2_buckets]]
 binding = "BUILDS"
