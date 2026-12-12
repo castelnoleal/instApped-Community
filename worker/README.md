@@ -34,7 +34,7 @@ Records are individually AES-256-GCM encrypted. Do not edit data files manually.
    - `DATA_ENCRYPTION_KEY`: base64-encoded 32 random bytes.
    - `SESSION_SECRET`: long random secret (at least 32 random bytes).
 6. Set `ADMIN_EMAILS` as a Worker variable to your trusted admin email address(es), comma-separated.
-7. Configure CORS to the deployed frontend domain before production. The current starter uses permissive CORS and must be restricted to your exact domain before public launch.
+7. Set the Worker variable `FRONTEND_ORIGIN` to your exact Cloudflare Pages/custom domain (for example `https://community.instapped.com`). Do not leave it as `*` for public launch.
 
 Generate secrets locally:
 ```bash
