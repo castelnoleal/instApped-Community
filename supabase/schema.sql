@@ -85,8 +85,10 @@ create policy "published apps visible, owners see drafts" on public.apps for sel
 create policy "owners create apps" on public.apps for insert with check (owner_id=auth.uid());
 create policy "owners update apps" on public.apps for update using (owner_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin')) with check (owner_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create policy "owners delete apps" on public.apps for delete using (owner_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
-create policy "participants read requests" on public.test_requests for select using (requester_id=auth.uid() or creator_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
-create policy "participants read feedback" on public.feedback for select using (author_id=auth.uid() or exists(select 1 from public.test_requests r where r.id=request_id and (r.requester_id=auth.uid() or r.creator_id=auth.uid())) or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
+create policy "participants read requests" on public.test_requests for select using (requester_id=auth.uid() or creator_id=auth.uid());
+create policy "admins read all requests" on public.test_requests for select using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
+create policy "participants read feedback" on public.feedback for select using (author_id=auth.uid() or exists(select 1 from public.test_requests r where r.id=request_id and (r.requester_id=auth.uid() or r.creator_id=auth.uid())));
+create policy "admins read all feedback" on public.feedback for select using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create policy "active testers submit feedback" on public.feedback for insert with check (author_id=auth.uid() and exists(select 1 from public.test_requests r where r.id=request_id and r.requester_id=auth.uid() and r.target_app_id=app_id and r.status='accepted'));
 create policy "users read own notifications" on public.notifications for select using (user_id=auth.uid());
 create policy "users update own notifications" on public.notifications for update using (user_id=auth.uid()) with check (user_id=auth.uid());
