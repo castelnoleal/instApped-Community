@@ -27,7 +27,7 @@ Records are individually AES-256-GCM encrypted. Do not edit data files manually.
 
 1. Create a Worker named `instapped-community-api`.
 2. Create an R2 bucket named `instapped-community-builds`.
-3. Deploy this `worker/` directory using Wrangler: `npx wrangler deploy`.
+3. Deploy this `worker/` directory using Wrangler: `cd worker && npx wrangler deploy`. For automated deploys, add GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; `.github/workflows/deploy-community-worker.yml` deploys when Worker files change.
 4. Bind the R2 bucket using the binding name `BUILDS` (already described in wrangler.toml).
 5. Set Worker secrets:
    - `GITHUB_TOKEN`: fine-grained GitHub PAT, resource owner castelnoleal, repository access limited to **instApped-Community-Data**, permissions **Contents: Read and write** and **Metadata: Read-only**.
