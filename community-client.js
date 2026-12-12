@@ -1,0 +1,17 @@
+/* Supabase-compatible client adapter for instApped Community Worker API. */
+(function(){
+ const tokenKey="ic_session";
+ const token=()=>localStorage.getItem(tokenKey)||"";
+ async function call(path,{method="GET",body,auth=true,form}={}){const headers={};if(auth&&token())headers.authorization="Bearer "+token();if(body!==undefined)headers["content-type"]="application/json";const r=await fetch((window.IC_API_URL||"").replace(/\/$/,"")+"/api/"+path,{method,headers,body:form|| (body!==undefined?JSON.stringify(body):undefined)});let data={};try{data=await r.json()}catch{};return r.ok?{data,error:null}:{data:null,error:{message:data?.error?.message||"Request failed ("+r.status+")"}}}
+ function createClient(url){window.IC_API_URL=url;const auth={
+  async signInWithPassword({email,password}){const r=await call("auth/login",{method:"POST",body:{email,password},auth:false});if(r.data?.session?.access_token)localStorage.setItem(tokenKey,r.data.session.access_token);return r},
+  async signUp({email,password,options}){const r=await call("auth/signup",{method:"POST",body:{email,password,display_name:options?.data?.display_name},auth:false});if(r.data?.session?.access_token)localStorage.setItem(tokenKey,r.data.session.access_token);return r},
+  async signOut(){localStorage.removeItem(tokenKey);return {error:null}},
+  async getSession(){const r=await call("auth/session");return {data:{session:r.data?.user?{user:r.data.user,access_token:token()}:null},error:r.error}},
+  async resetPasswordForEmail(email){return call("auth/reset",{method:"POST",body:{email}})}
+ };
+ function query(table){let action="GET",payload=null,filters=[],orderBy="",selectStr="*",single=false,orFilter="";const q={select(s){selectStr=s;return this},eq(k,v){filters.push([k,"eq",v]);return this},neq(k,v){filters.push([k,"neq",v]);return this},or(s){orFilter=s;return this},order(k,o={}){orderBy=k+"."+(o.ascending===false?"desc":"asc");return this},insert(v){action="POST";payload=v;return this},update(v){action="PATCH";payload=v;return this},delete(){action="DELETE";return this},single(){single=true;return this.run()},maybeSingle(){single=true;return this.run()},then(a,b){return this.run().then(a,b)},async run(){let qs=new URLSearchParams();qs.set("select",selectStr);filters.forEach(([k,op,v])=>qs.set(k,op+"."+v));if(orderBy)qs.set("order",orderBy);if(orFilter)qs.set("or",orFilter);let path="db/"+table+(action==="GET"?"?"+qs.toString():"?"+qs.toString());const r=await call(path,{method:action,body:payload});if(r.error)return r;let data=r.data?.data??[];if(single){if(Array.isArray(data))data=data[0]||null;return {data,error:null}}return {data,error:null}}};return q}
+ return {createClient,from:query,auth,storage:{from(bucket){return {async upload(path,file){const form=new FormData();form.append("file",file);form.append("app_id",path.split("/")[1]);const r=await call("storage/upload",{method:"POST",form});return {data:r.data,error:r.error}},async createSignedUrl(path){const appId=path.split("/")[1];const r=await call("storage/signed-url",{method:"POST",body:{app_id:appId}});return {data:{signedUrl:r.data?.download_url},error:r.error||(!r.data?.download_url?{message:r.data?.error||"Build download proxy not configured"}:null)}}}}},async rpc(name,args){const r=await call("rpc/"+name,{method:"POST",body:args});return {data:r.data?.data,error:r.error}}};
+ }
+ window.supabase={createClient};
+})();
