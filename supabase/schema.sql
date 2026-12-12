@@ -22,6 +22,7 @@ create table if not exists public.apps (
   version text,
   website_url text,
   download_url text,
+  build_path text,
   icon_url text,
   testing_rules text not null,
   testing_open boolean not null default true,
@@ -29,6 +30,8 @@ create table if not exists public.apps (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.apps add column if not exists build_path text;
+
 create table if not exists public.test_requests (
   id uuid primary key default gen_random_uuid(),
   requester_id uuid not null references public.profiles(id) on delete cascade,
@@ -118,12 +121,22 @@ begin
  update public.test_requests set status=case when p_accept then 'accepted' else 'declined' end,updated_at=now() where id=p_request_id;
  insert into public.notifications(user_id,title,body,href) values(req.requester_id,case when p_accept then 'Testing request accepted' else 'Testing request declined' end,case when p_accept then 'The creator accepted your testing request.' else 'The creator declined your testing request.' end,'/testing');
  if p_accept and req.mode='exchange' then
+   insert into public.test_requests(requester_id,creator_id,target_app_id,mode,status) values(req.creator_id,req.requester_id,req.tester_app_id,'test_only','accepted');
+   insert into public.notifications(user_id,title,body,href) values(req.creator_id,'Your reciprocal test is ready','You are now assigned to test the app selected by the requester.','/testing');
    insert into public.notifications(user_id,title,body,href) values(req.requester_id,'Your app is in the exchange','The creator has agreed to test the app you selected. Coordinate testing and feedback in the community.','/myapps');
  end if;
 end; $$;
 
+revoke all on function public.create_test_request(uuid,text,uuid) from public, anon;
+revoke all on function public.respond_test_request(uuid,boolean) from public, anon;
 grant execute on function public.create_test_request(uuid,text,uuid) to authenticated;
 grant execute on function public.respond_test_request(uuid,boolean) to authenticated;
+
+-- Create a PRIVATE bucket named app-builds in Storage before applying these policies.
+create policy "authenticated testers can read build objects" on storage.objects for select to authenticated using (bucket_id='app-builds');
+create policy "owners upload under their user folder" on storage.objects for insert to authenticated with check (bucket_id='app-builds' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "owners update their build objects" on storage.objects for update to authenticated using (bucket_id='app-builds' and (storage.foldername(name))[1]=auth.uid()::text) with check (bucket_id='app-builds' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "owners delete their build objects" on storage.objects for delete to authenticated using (bucket_id='app-builds' and (storage.foldername(name))[1]=auth.uid()::text);
 
 -- Storage: create a PRIVATE bucket named app-builds in Dashboard > Storage.
 -- Use signed URLs for downloads in production. Do not make APK/AAB builds public by default.
