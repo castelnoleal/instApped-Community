@@ -1,0 +1,13 @@
+name = "instapped-community-api"
+main = "src/index.js"
+compatibility_date = "2026-12-13"
+
+[vars]
+GITHUB_OWNER = "castelnoleal"
+GITHUB_DATA_REPO = "instApped-Community-Data"
+GITHUB_DATA_BRANCH = "main"
+# Set ADMIN_EMAILS as a comma-separated list in Worker secrets/vars.
+
+[[r2_buckets]]
+binding = "BUILDS"
+bucket_name = "instapped-community-builds"
