@@ -30,7 +30,7 @@ Follow [worker/README.md](worker/README.md) carefully. The private GitHub data r
 
 ## Important limitations before public launch
 
-This is a working architectural foundation, not a production-certified community service. Email verification, email-based password recovery, MFA, session revocation, robust rate limiting, abuse/reporting workflows, admin moderation actions, security audit logs, and automated backups still need implementation. The Worker starter currently uses permissive CORS; restrict it to the exact Pages/custom domain before launch.
+This is a working architectural foundation, not a production-certified community service. Email verification, email-based password recovery, MFA, session revocation, robust rate limiting, abuse/reporting workflows, admin moderation actions, security audit logs, and automated backups still need implementation. Set `FRONTEND_ORIGIN` to the exact Pages/custom domain. Do not use a wildcard origin for the public deployment.
 
 GitHub is versioned file storage, not a transactional database. The API writes individual encrypted files and relies on GitHub's blob SHA to reject conflicting updates. It has API rate limits and is not suitable for high-volume concurrent workloads. Plan load testing and recovery procedures before inviting a large user base.
 
