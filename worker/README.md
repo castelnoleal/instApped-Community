@@ -75,3 +75,12 @@ The Worker has a route for `instapped.com/community*` (see `wrangler.toml`).
 - `/community/api/*` is the API (same as `/api/*` on the workers.dev address, which still works).
 - Every other `/community/*` path is fetched from the Cloudflare Pages project set in `FRONTEND_PAGES_URL`, so the app is published by pushing to this repo as before.
 - On instapped.com the app calls its API at `/community/api`, so no other server address is used. If the Community moves to its own domain later, change the route and `FRONTEND_PAGES_URL`.
+
+## Community features (December 2026)
+
+- **App links instead of uploads:** makers add a website link, an app link and any extra links (forms, Drive, store pages) for the same app. `POST /api/storage/upload` now answers 410. Builds uploaded earlier can still be downloaded by the maker, accepted testers and the admin.
+- **Icons:** `POST /api/storage/icon` takes one PNG, JPG, WebP or GIF up to 2 MB (checked by its bytes, not its name) and stores it in R2 under `icons/`. `GET /api/icons/<id>.<ext>` serves it with `nosniff` and a locked-down content security policy. The app shrinks icons to 256 px before upload where the browser can.
+- **New tables:** `ads` (admin writes, public reads active ones), `announcements` (admin writes, everyone reads), `site_feedback` (members write, admin reads), `feedback_replies` (the tester, the maker and the admin), plus `parent_id` on `app_comments` for replies. Replies, comments and feedback send a notification to the other person.
+- **Admin:** can read every row, message one member through `notifications`, and download any build.
+- **Weekly highlights:** `GET /api/stats/weekly` returns top testers, most tested apps and top creators for the last 7 days (names, icons and counts only), cached for 10 minutes.
+- **Read cache:** records are cached in the Worker by git blob sha, so unchanged files aren't fetched from GitHub again. A changed file has a new sha and is always read fresh.

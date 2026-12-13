@@ -222,6 +222,107 @@ main{min-width:0}
   .brand span small{display:none}
   .page-head{flex-wrap:wrap;align-items:flex-start}
 }
+/* Avatars, makers, highlights */
+img.avatar{object-fit:cover;padding:0;background:var(--surface-2)}
+.avatar.sm{width:30px;height:30px;font-size:13px}
+.avatar.xs{width:20px;height:20px;font-size:10px}
+.avatar-btn{border:0;background:none;padding:0;border-radius:50%;display:block}
+.mail{position:relative;border:0;background:none;color:var(--text);padding:7px;border-radius:10px;display:grid;place-items:center}
+.mail:hover{background:var(--surface-2)}
+.mail .ico{width:24px;height:24px}
+.mail .badge{position:absolute;top:0;right:-2px;min-width:18px;height:18px;font-size:11px;padding:0 4px}
+.maker{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);max-width:100%;cursor:pointer;margin-top:2px}
+.maker span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.maker:hover span:last-child{text-decoration:underline}
+.maker-hits{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.maker-chip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px 5px 5px;text-align:left;white-space:nowrap}
+.maker-chip small{display:block;color:var(--muted);font-size:12px}
+.maker-chip b{font-size:14px}
+.maker-head{display:flex;gap:18px;align-items:center}
+.maker-head h1{margin:0;font-size:24px;letter-spacing:-.02em}
+.hl-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.hl-head b{display:flex;align-items:center;gap:8px}
+.hl-head .ico{color:var(--gold-deep)}
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.hl-card{display:flex;flex-direction:column;gap:6px;padding:14px;text-align:left;color:inherit;width:100%;min-width:0}
+.hl-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.hl-who{display:flex;align-items:center;gap:10px;min-width:0}
+.hl-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-who .app-icon{width:30px;height:30px;border-radius:8px;font-size:15px}
+.rank{width:28px;text-align:center;font-weight:700;color:var(--muted);flex:none}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:0}
+.click{cursor:pointer}
+.row.click:hover{background:var(--surface-2)}
+.row.top{align-items:flex-start}
+.row .grow p{white-space:pre-wrap}
+.new-dot{color:var(--accent);font-weight:600}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font-weight:600;padding:0;margin:0 0 14px}
+.back .ico{width:18px;height:18px}
+.section-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* Settings and profile */
+.profile-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;color:inherit}
+.profile-card b{display:block;font-size:18px}
+.profile-card .grow{flex:1;min-width:0}
+.menu .nav .grow{flex:1;display:flex;flex-direction:column}
+.menu .nav small{font-size:13px}
+.photo-row{display:flex;align-items:center;gap:18px}
+.photo-row .grow{flex:1;min-width:0}
+.photo-acts{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.hidden-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.boost-cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:inherit;margin-top:16px}
+.boost-cta .ico{color:var(--gold-deep);width:24px;height:24px}
+.boost-cta .grow{flex:1;min-width:0}
+.boost-cta b{display:block}
+/* App form */
+.icon-pick{display:flex;gap:16px;align-items:flex-start}
+.icon-pick .grow{flex:1;min-width:0;display:grid;gap:8px}
+.icon-pick .photo-acts{margin:0}
+.links-box{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:12px}
+.links-box legend{font-weight:700;padding:0 6px}
+.link-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.foot-row{display:flex;gap:10px}
+.foot-row .btn.block{flex:1}
+.link-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.steps-callout{margin-top:10px;background:var(--surface-2);border-color:var(--line)}
+/* Comments, threads and inbox */
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.replies{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid var(--line)}
+.replies .comment{padding:8px 0}
+.inline-form{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.thread{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.thread>p{margin:8px 0 0}
+.mini-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 8px;font-size:13px;font-weight:600;color:inherit;text-align:center}
+.mini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.inbox-item{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.inbox-item[data-open]{cursor:pointer}
+.inbox-item:last-child{border:0}
+.inbox-item.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold-deep);margin-left:8px;vertical-align:middle}
+.inbox-item p{margin:4px 0}
+.inbox-item .grow{flex:1;min-width:0}
+.inbox-ic{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;flex:none}
+.inbox-ic img{width:26px;height:26px}
+/* Ads, premium, privacy */
+.ads{display:grid;gap:12px;margin-top:28px}
+.ads .promo{margin-top:0;position:relative}
+.ad-img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none}
+.ad-tag{position:absolute;top:8px;right:10px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8d96ab}
+.premium-hero{background:var(--navy);color:#e8ebf3;border-radius:var(--r);padding:28px 24px;display:grid;gap:10px;justify-items:start}
+.premium-hero .ico{width:34px;height:34px;color:var(--gold)}
+.premium-hero h1{margin:0;color:#fff;font-size:28px;letter-spacing:-.03em}
+.premium-hero p{margin:0;color:#c3c9d8;max-width:520px}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.perks .card{display:grid;gap:6px;align-content:start}
+.perks .ico{color:var(--gold-deep);width:24px;height:24px}
+.steps{display:grid;gap:16px}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step b{display:block}
+.step-n{width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.legal h2{font-size:17px;margin:20px 0 6px}
+.legal h2:first-child{margin-top:0}
+.legal p{margin:0;color:var(--text)}
+@media (max-width:900px){.hl{grid-template-columns:1fr;gap:8px}.hl-card{flex-direction:row;align-items:center;flex-wrap:wrap}.perks{grid-template-columns:1fr}}
+@media (max-width:560px){.link-row{grid-template-columns:1fr auto}.link-row select{grid-column:1/-1}.maker-head,.photo-row{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -237,6 +338,7 @@ const I={
  apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  requests:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  admin:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
  close:'<path d="M6 6l12 12M18 6 6 18"/>',
@@ -245,18 +347,30 @@ const I={
  link:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
  logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
- chat:'<path d="M5 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2z"/>'
+ chat:'<path d="M5 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ back:'<path d="M15 6l-6 6 6 6"/>'
 };
 const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
+const CONTACT={website:'https://instapped.com',facebook:'https://facebook.com/instapped',email:'instapped@gmail.com'};
+const LINK_TYPES=['Pre-registration form','Google Form','Google Drive','Play Store','App Store','Other link'];
 
-let sb=null,user=null,profile=null,apps=[],allRequests=[],allFeedback=[],members=[],searchQ='',catFilter='',authMode='signin';
+let sb=null,user=null,profile=null,apps=[],allRequests=[],allFeedback=[],members=[],ads=[],announcements=[],notes=[],replies=[],siteFeedback=[],weekly=null,searchQ='',catFilter='',authMode='signin';
 const isAdmin=()=>profile?.role==='admin';
 const mine=r=>r.requester_id===user?.id||r.creator_id===user?.id;
 const myRequests=()=>allRequests.filter(mine);
 const appById=id=>apps.find(a=>a.id===id);
 const fmtDate=d=>d?new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
-const initial=()=>esc((profile?.display_name||user?.email||'?').trim().slice(0,1).toUpperCase());
+const byDate=(a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''));
 const okUrl=u=>/^https?:\/\//i.test(String(u||''));
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function avatar(p,cls){const c='avatar'+(cls?' '+cls:'');const n=esc(String(p?.display_name||p?.name||'?').trim().slice(0,1).toUpperCase()||'?');return okUrl(p?.avatar_url)?'<img class="'+c+'" src="'+esc(p.avatar_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="'+c+'" aria-hidden="true">'+n+'</span>'}
+function makerOf(id){if(profile&&profile.id===id)return profile;const m=members.find(x=>x.id===id);if(m)return m;const a=apps.find(x=>x.owner_id===id&&x.profiles?.display_name);return a?{id,...a.profiles}:null}
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3200)}
 
@@ -264,40 +378,56 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden
 function route(){const h=location.hash.replace(/^#\/?/,'');const [name,id]=h.split('/');return {name:name||'discover',id:id||''}}
 function go(name,id){const h='#/'+name+(id?'/'+id:'');if(location.hash===h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>render());
-const NEEDS_AUTH=['testing','myapps','requests','profile','admin'];
+const NEEDS_AUTH=['testing','myapps','requests','settings','profile','admin'];
 
 /* ---------- Data ---------- */
 async function loadAll(){
- const appsQ=sb.from('apps').select('*,profiles(display_name,username)').order('created_at',{ascending:false});
- if(!user){const a=await appsQ;if(a.error)throw new Error(a.error.message);apps=a.data||[];allRequests=[];allFeedback=[];members=[];profile=null;return}
- const [p,a,r,f]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),appsQ,sb.from('test_requests').select('*').order('created_at',{ascending:false}),sb.from('feedback').select('*').order('created_at',{ascending:false})]);
+ const appsQ=sb.from('apps').select('*').order('created_at',{ascending:false});
+ const adsQ=sb.from('ads').select('*');
+ if(!user){const [a,ad]=await Promise.all([appsQ,adsQ]);if(a.error)throw new Error(a.error.message);apps=a.data||[];ads=ad.data||[];allRequests=[];allFeedback=[];members=[];profile=null;announcements=[];notes=[];replies=[];siteFeedback=[];return}
+ const [p,a,r,f,ad,an,n,rp]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),appsQ,sb.from('test_requests').select('*').order('created_at',{ascending:false}),sb.from('feedback').select('*').order('created_at',{ascending:false}),adsQ,sb.from('announcements').select('*'),sb.from('notifications').select('*'),sb.from('feedback_replies').select('*')]);
  if(a.error)throw new Error(a.error.message);
- profile=p.data||{id:user.id,display_name:(user.email||'').split('@')[0]};apps=a.data||[];allRequests=r.data||[];allFeedback=f.data||[];
- members=[];if(isAdmin()){const m=await sb.from('profiles').select('*').order('created_at',{ascending:false});members=m.data||[]}
+ profile=p.data||{id:user.id,display_name:(user.email||'').split('@')[0]};apps=a.data||[];allRequests=r.data||[];allFeedback=f.data||[];ads=ad.data||[];announcements=an.data||[];notes=n.data||[];replies=rp.data||[];
+ members=[];siteFeedback=[];if(isAdmin()){const [m,sf]=await Promise.all([sb.from('profiles').select('*').order('created_at',{ascending:false}),sb.from('site_feedback').select('*').order('created_at',{ascending:false})]);members=m.data||[];siteFeedback=sf.data||[]}
 }
 async function refresh(keep){try{await loadAll()}catch(e){toast(e.message)}if(!keep)render()}
+async function reloadReplies(){const r=await sb.from('feedback_replies').select('*');if(!r.error)replies=r.data||[]}
+async function loadWeekly(){if(weekly&&Date.now()-weekly.t<300000)return weekly.d;const r=await sb.get('stats/weekly');if(r.error||!r.data)return null;weekly={t:Date.now(),d:r.data};return r.data}
+
+/* ---------- Inbox ---------- */
+function inboxItems(){return [...announcements.map(x=>({...x,kind:'announce'})),...notes.filter(x=>x.user_id===user?.id).map(x=>({...x,kind:'note'}))].sort(byDate).reverse()}
+function unread(){const seen=String(profile?.inbox_seen_at||'');return inboxItems().filter(x=>String(x.created_at||'')>seen).length}
+function inboxSheet(){
+ const seen=String(profile?.inbox_seen_at||''),items=inboxItems();
+ const body=items.length?items.map(x=>'<div class="inbox-item'+(String(x.created_at||'')>seen?' new':'')+'"'+(x.app_id&&appById(x.app_id)?' data-open="'+esc(x.app_id)+'"':'')+'><div class="inbox-ic">'+(x.kind==='announce'||x.from_admin?'<img src="./instapped-icon-96.png" alt="">':icon('chat'))+'</div><div class="grow"><b>'+esc(x.title)+'</b>'+(x.body?'<p class="prewrap">'+esc(x.body)+'</p>':'')+'<span class="muted small">'+(x.kind==='announce'?'Announcement · ':x.from_admin?'From instApped · ':'')+fmtDate(x.created_at)+'</span></div></div>').join(''):'<div class="empty"><div class="big">✉️</div><b>No messages yet</b>Announcements and updates about your apps show up here.</div>';
+ sheet('Inbox',body);markSeen();
+}
+async function markSeen(){if(!unread())return;const t=new Date().toISOString();profile.inbox_seen_at=t;document.querySelectorAll('.mail-badge').forEach(b=>b.remove());await sb.from('profiles').update({inbox_seen_at:t}).eq('id',user.id)}
 
 /* ---------- Shell ---------- */
 function counts(){const rq=myRequests();return {incoming:rq.filter(r=>r.creator_id===user?.id&&r.status==='pending').length,active:rq.filter(r=>r.requester_id===user?.id&&r.status==='accepted').length,mine:apps.filter(a=>a.owner_id===user?.id).length}}
-function isOn(k){const n=route().name;return n===k||(k==='discover'&&n==='app')}
-function navLink(k,label,ic,badge){return '<button class="nav '+(isOn(k)?'on':'')+'" data-go="'+k+'">'+icon(ic)+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>'}
-function tab(k,label,ic,badge){const on=isOn(k)||(k==='profile'&&route().name==='admin');return '<button class="tab '+(on?'on':'')+'" data-go="'+k+'">'+icon(ic)+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>'}
+const SETTINGS_ROUTES=['settings','profile','admin','privacy','premium'];
+function isOn(k){const n=route().name;return n===k||(k==='discover'&&(n==='app'||n==='maker'))||(k==='settings'&&SETTINGS_ROUTES.includes(n))}
+function navLink(k,label,ic,badge){const on=k==='settings'?['settings','profile','privacy','premium'].includes(route().name):isOn(k);return '<button class="nav '+(on?'on':'')+'" data-go="'+k+'">'+icon(ic)+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>'}
+function tab(k,label,ic,badge){return '<button class="tab '+(isOn(k)?'on':'')+'" data-go="'+k+'">'+icon(ic)+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>'}
 function frame(content){
- const c=counts();
- const right=user?'<button class="avatar" data-go="profile" aria-label="Your profile">'+initial()+'</button>':'<button class="btn sm" data-go="signin">Sign in</button>';
+ const c=counts(),u=unread();
+ const right=user?'<button class="mail" data-act="inbox" aria-label="Inbox'+(u?', '+u+' new':'')+'">'+icon('mail')+(u?'<span class="badge mail-badge">'+(u>9?'9+':u)+'</span>':'')+'</button><button class="avatar-btn" data-go="settings" aria-label="Settings and profile">'+avatar(profile)+'</button>':'<button class="btn sm" data-go="signin">Sign in</button>';
  $('#app').innerHTML=
  '<header class="topbar"><div class="topbar-in"><a class="brand" href="#/discover"><img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true"><span>instApped<small>Community</small></span></a>'+
- '<div class="top-search d-only">'+icon('search')+'<input class="field" id="topSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps"></div>'+
+ '<div class="top-search d-only">'+icon('search')+'<input class="field" id="topSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps and makers"></div>'+
  '<div class="top-right">'+right+'</div></div></header>'+
  '<div class="layout"><nav class="side" aria-label="Main">'+
- navLink('discover','Discover','discover')+
- (user?navLink('testing','My testing','testing',c.active)+navLink('myapps','My apps','apps')+navLink('requests','Requests','requests',c.incoming)+'<hr>'+navLink('profile','Profile','profile')+(isAdmin()?navLink('admin','Admin','admin'):''):'<hr>'+navLink('signin','Sign in','profile'))+
+ navLink('discover','Discover','discover')+navLink('top','This week','trophy')+
+ (user?navLink('testing','My testing','testing',c.active)+navLink('myapps','My apps','apps')+navLink('requests','Requests','requests',c.incoming)+'<hr>'+navLink('settings','Settings','settings')+(isAdmin()?navLink('admin','Admin','admin'):''):'<hr>'+navLink('signin','Sign in','profile'))+
  '<button class="nav" data-act="help">'+icon('help')+'How it works</button></nav>'+
  '<main id="main">'+content+'</main></div>'+
- '<nav class="tabbar" aria-label="Main">'+tab('discover','Discover','discover')+tab('testing','Testing','testing',c.active)+tab('myapps','My apps','apps')+tab('requests','Requests','requests',c.incoming)+tab('profile',user?'Profile':'Sign in','profile')+'</nav>';
- const ts=$('#topSearch');if(ts)ts.oninput=e=>{searchQ=e.target.value;if(!isOn('discover'))go('discover');else syncSearch(e.target)};
+ '<nav class="tabbar" aria-label="Main">'+tab('discover','Discover','discover')+tab('testing','Testing','testing',c.active)+tab('myapps','My apps','apps')+tab('requests','Requests','requests',c.incoming)+(user?tab('settings','Settings','settings'):tab('signin','Sign in','profile'))+'</nav>';
+ const ts=$('#topSearch');if(ts)ts.oninput=e=>{searchQ=e.target.value;if(route().name!=='discover')go('discover');else syncSearch(e.target)};
 }
 function syncSearch(src){document.querySelectorAll('#topSearch,#inlineSearch').forEach(i=>{if(i!==src)i.value=searchQ});drawAppGrid()}
+const head=(t,p,extra)=>'<div class="page-head"><div><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div>'+(extra||'')+'</div>';
+const backTo=(k,label)=>'<button class="back" data-go="'+k+'">'+icon('back')+label+'</button>';
 
 /* ---------- Pages ---------- */
 function render(){
@@ -309,44 +439,89 @@ function render(){
  if(name==='app'&&sheetOpen&&sheetOpen.dataset.id===id)return;
  document.querySelectorAll('.sheet-wrap').forEach(w=>w.remove());document.body.style.overflow='';
  if(name==='signin')return authView();
- const pages={discover,testing:testingPage,myapps:myAppsPage,requests:requestsPage,profile:profilePage,admin:adminPage};
+ const pages={discover,testing:testingPage,myapps:myAppsPage,requests:requestsPage,settings:settingsPage,profile:profilePage,admin:adminPage,maker:()=>makerPage(id),top:topPage,privacy:privacyPage,premium:premiumPage};
  const prevScroll=window.scrollY,stay=name==='app'||(render.last==='app'&&name==='discover');
  frame((pages[name]||discover)());
- if(name==='discover'||name==='app')drawAppGrid();
+ if(name==='discover'||name==='app'){drawAppGrid();drawWeekly()}
+ if(name==='top')drawTop();
+ if(name==='maker')drawMaker(id);
  if(name==='app'&&id)openApp(id);
  window.scrollTo(0,stay?prevScroll:0);render.last=name;
 }
 
-function appIcon(a,lg){const c='app-icon'+(lg?' lg':'');return okUrl(a.icon_url)?'<img class="'+c+'" src="'+esc(a.icon_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="'+c+'">':'<div class="'+c+'">📱</div>'}
+function appIcon(a,lg){const c='app-icon'+(lg?' lg':'');return okUrl(a?.icon_url)?'<img class="'+c+'" src="'+esc(a.icon_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="'+c+'">':'<div class="'+c+'">📱</div>'}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fallback){const d=document.createElement('div');d.className=t.dataset.fallback;d.textContent='📱';t.replaceWith(d)}},true);
-function appCard(a){return '<button class="card app" data-open="'+esc(a.id)+'"><div class="app-top">'+appIcon(a)+'<div style="min-width:0"><h3>'+esc(a.name)+'</h3><div class="muted small">'+esc(a.profiles?.display_name||'Community maker')+'</div></div></div><p>'+esc(a.short_description||'No description yet.')+'</p><div class="app-foot"><span class="pill">'+esc(a.platform||'App')+(a.category?' · '+esc(a.category):'')+'</span>'+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'<span class="pill">Testing paused</span>')+'</div></button>'}
+function makerLine(a){const p=a.profiles||{};return '<span class="maker" data-maker="'+esc(a.owner_id)+'" role="link" tabindex="0">'+avatar(p,'xs')+'<span>'+esc(p.display_name||'Community maker')+'</span></span>'}
+function appCard(a){return '<button class="card app" data-open="'+esc(a.id)+'"><div class="app-top">'+appIcon(a)+'<div style="min-width:0"><h3>'+esc(a.name)+'</h3>'+makerLine(a)+'</div></div><p>'+esc(a.short_description||'No description yet.')+'</p><div class="app-foot"><span class="pill">'+esc(a.platform||'App')+(a.category?' · '+esc(a.category):'')+'</span>'+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'<span class="pill">Testing paused</span>')+'</div></button>'}
+
+function adsHtml(){
+ const live=ads.filter(a=>a.active).sort((a,b)=>(a.sort||0)-(b.sort||0)).slice(0,3);
+ if(!live.length)return '<div class="promo"><img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true"><div><b>Have a website?</b><span>Turn it into an Android app with instApped, then share it here for testing.</span></div><a class="btn sm" href="https://instapped.com" target="_blank" rel="noopener">Try instApped</a></div>';
+ return live.map(ad=>'<div class="promo">'+(okUrl(ad.image_url)?'<img class="ad-img" src="'+esc(ad.image_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true">')+'<div><b>'+esc(ad.title)+'</b>'+(ad.body?'<span>'+esc(ad.body)+'</span>':'')+'</div>'+(okUrl(ad.link_url)?'<a class="btn sm" href="'+esc(ad.link_url)+'" target="_blank" rel="noopener sponsored">'+esc(ad.cta_label||'Learn more')+'</a>':'')+'<span class="ad-tag">Ad</span></div>').join('');
+}
 
 function discover(){
  const pub=apps.filter(a=>a.is_published);
  const cats=[...new Set(pub.map(a=>(a.category||'').trim()).filter(Boolean))].slice(0,12);
  const c=counts();
  const greet=user?'Welcome back'+(profile?.display_name?', '+esc(profile.display_name):''):'Discover apps from independent makers';
- return '<div class="page-head"><div><h1>'+greet+'</h1><p>'+(user?'Find something new to test, or see what needs you.':'Test new apps, give honest feedback, and get your own app tested.')+'</p></div>'+(user?'':'<button class="btn" data-go="signin" data-mode="signup">Join free</button>')+'</div>'+
+ return head(greet,user?'Find something new to test, or see what needs you.':'Test new apps, give honest feedback, and get your own app tested.',user?'':'<button class="btn" data-go="signin" data-mode="signup">Join free</button>')+
  (user?'<div class="stats"><div class="card stat" data-go="testing"><b>'+c.active+'</b><span>Apps you\'re testing</span></div><div class="card stat" data-go="requests"><b>'+c.incoming+'</b><span>Requests for you</span></div><div class="card stat" data-go="myapps"><b>'+c.mine+'</b><span>Your apps</span></div></div>':'')+
- '<div class="top-search m-only" style="margin:0 0 14px;max-width:none">'+icon('search')+'<input class="field" id="inlineSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps"></div>'+
+ '<div class="top-search m-only" style="margin:0 0 14px;max-width:none">'+icon('search')+'<input class="field" id="inlineSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps and makers"></div>'+
+ '<div id="weekly"></div>'+
  (cats.length?'<div class="chips"><button class="chip '+(catFilter?'':'on')+'" data-cat="">All</button>'+cats.map(k=>'<button class="chip '+(catFilter===k?'on':'')+'" data-cat="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>':'')+
- '<div class="grid" id="appGrid"></div>'+
- '<div class="promo"><img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true"><div><b>Have a website?</b><span>Turn it into an Android app with instApped, then share it here for testing.</span></div><a class="btn sm" href="https://instapped.com" target="_blank" rel="noopener">Try instApped</a></div>';
+ '<div id="makerHits"></div><div class="grid" id="appGrid"></div><div class="ads">'+adsHtml()+'</div>';
 }
 function drawAppGrid(){
  const g=$('#appGrid');if(!g)return;
  const q=searchQ.trim().toLowerCase();
- const list=apps.filter(a=>a.is_published&&(!catFilter||(a.category||'').trim()===catFilter)&&(!q||[a.name,a.short_description,a.category,a.platform,a.profiles?.display_name].join(' ').toLowerCase().includes(q)));
+ const list=apps.filter(a=>a.is_published&&(!catFilter||(a.category||'').trim()===catFilter)&&(!q||[a.name,a.short_description,a.category,a.platform,a.profiles?.display_name,a.profiles?.username].join(' ').toLowerCase().includes(q)));
+ const mh=$('#makerHits');
+ if(mh){const seen=new Map();if(q)apps.filter(a=>a.is_published&&[a.profiles?.display_name,a.profiles?.username].join(' ').toLowerCase().includes(q)).forEach(a=>{const s=seen.get(a.owner_id)||{p:a.profiles||{},n:0};s.n++;seen.set(a.owner_id,s)});
+  mh.innerHTML=seen.size?'<div class="maker-hits">'+[...seen].slice(0,8).map(([id,s])=>'<button class="maker-chip" data-maker="'+esc(id)+'">'+avatar(s.p,'sm')+'<span><b>'+esc(s.p.display_name||'Maker')+'</b><small>'+plural(s.n,'app')+'</small></span></button>').join('')+'</div>':''}
  g.innerHTML=list.length?list.map(appCard).join(''):(apps.some(a=>a.is_published)?'<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>No matches</b>Try another word or category.</div>':'<div class="card empty" style="grid-column:1/-1"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>No apps yet</b>Be the first to share an app with the community.'+(user?'<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add your app</button>':'')+'</div>');
  const is=$('#inlineSearch');if(is&&!is.dataset.bound){is.dataset.bound=1;is.oninput=e=>{searchQ=e.target.value;syncSearch(e.target)}}
+}
+function hlCard(label,pic,name,stat,attr){return '<button class="card hl-card" '+attr+'><span class="hl-label">'+label+'</span><span class="hl-who">'+pic+'<b>'+esc(name)+'</b></span><span class="muted small">'+stat+'</span></button>'}
+async function drawWeekly(){
+ const box=$('#weekly');if(!box)return;const w=await loadWeekly();if(!box.isConnected||!w)return;
+ const a=w.most_tested[0],t=w.top_testers[0],c=w.top_creators[0];if(!a&&!t&&!c){box.innerHTML='';return}
+ box.innerHTML='<div class="hl-head"><b>'+icon('trophy')+'This week\'s highlights</b><button class="linkbtn" data-go="top">See all</button></div><div class="hl">'+
+ (a?hlCard('Most tested app',appIcon(a),a.name,plural(a.testers,'tester'),'data-open="'+esc(a.id)+'"'):'')+
+ (t?hlCard('Top tester',avatar(t,'sm'),t.name,plural(t.feedback,'feedback note')+' · '+plural(t.tests,'test'),'data-maker="'+esc(t.id)+'"'):'')+
+ (c?hlCard('Top creator',avatar(c,'sm'),c.name,plural(c.testers,'new tester'),'data-maker="'+esc(c.id)+'"'):'')+'</div>';
+}
+function topPage(){return head('This week','Celebrating the community over the last 7 days.')+'<div id="topBox"><div class="card empty"><div class="spinner" style="margin:auto"></div></div></div>'}
+async function drawTop(){
+ const box=$('#topBox');if(!box)return;const w=await loadWeekly();if(!box.isConnected)return;
+ if(!w){box.innerHTML='<div class="card empty">This week\'s highlights couldn\'t load right now.</div>';return}
+ const medal=i=>'<span class="rank">'+(['🥇','🥈','🥉'][i]||i+1)+'</span>';
+ const list=(rows,fn,empty)=>'<div class="card">'+(rows.length?rows.map(fn).join(''):'<div class="empty">'+empty+'</div>')+'</div>';
+ box.innerHTML='<div class="stats"><div class="card stat"><b>'+w.totals.tests+'</b><span>New tests</span></div><div class="card stat"><b>'+w.totals.feedback+'</b><span>Feedback sent</span></div><div class="card stat"><b>'+w.totals.new_apps+'</b><span>New apps</span></div></div>'+
+ '<div class="section-title">Most tested apps</div>'+list(w.most_tested,(a,i)=>'<div class="row click" data-open="'+esc(a.id)+'">'+medal(i)+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+plural(a.testers,'tester')+' · '+plural(a.feedback,'feedback note')+'</span></div></div>','No tests yet this week. Be the first!')+
+ '<div class="section-title">Top testers</div>'+list(w.top_testers,(t,i)=>'<div class="row click" data-maker="'+esc(t.id)+'">'+medal(i)+avatar(t)+'<div class="grow"><b>'+esc(t.name)+'</b><span class="muted small">'+plural(t.feedback,'feedback note')+' · '+plural(t.tests,'app')+' tested</span></div></div>','No testers yet this week.')+
+ '<div class="section-title">Top creators</div>'+list(w.top_creators,(c,i)=>'<div class="row click" data-maker="'+esc(c.id)+'">'+medal(i)+avatar(c)+'<div class="grow"><b>'+esc(c.name)+'</b><span class="muted small">'+plural(c.testers,'new tester')+' · '+plural(c.feedback,'feedback note')+' received</span></div></div>','No creators yet this week.');
+}
+
+function makerPage(id){
+ const list=apps.filter(a=>a.owner_id===id&&(a.is_published||a.owner_id===user?.id||isAdmin()));const p=makerOf(id)||{};
+ return backTo('discover','Discover')+'<div class="card pad maker-head" id="makerHead">'+avatar(p,'lg')+'<div class="grow"><h1>'+esc(p.display_name||'Community member')+'</h1>'+(p.username?'<div class="muted small">@'+esc(p.username)+'</div>':'')+'<div id="makerBio"></div></div></div>'+
+ '<div class="section-title">'+(list.length?'Apps by '+esc(p.display_name||'this maker')+' ('+list.length+')':'Apps')+'</div>'+
+ (list.length?'<div class="grid">'+list.map(appCard).join('')+'</div>':'<div class="card empty">No published apps yet.</div>');
+}
+async function drawMaker(id){
+ const {data}=await sb.from('profiles').select('*').eq('id',id).maybeSingle();const box=$('#makerBio');if(!box||!data)return;
+ const h=$('#makerHead h1');if(h)h.textContent=data.display_name||'Community member';
+ box.innerHTML=(data.bio?'<p class="prewrap" style="margin:8px 0 0">'+esc(data.bio)+'</p>':'')+(okUrl(data.website_url)?'<a class="small" href="'+esc(data.website_url)+'" target="_blank" rel="noopener noreferrer">'+esc(data.website_url.replace(/^https?:\/\//,''))+'</a>':'')+'<div class="muted small" style="margin-top:6px">Member since '+fmtDate(data.created_at)+'</div>';
+ const av=$('#makerHead .avatar');if(av&&okUrl(data.avatar_url)&&av.tagName!=='IMG')av.outerHTML=avatar(data,'lg');
 }
 
 function testingPage(){
  const rq=myRequests().filter(r=>r.requester_id===user.id);
  const active=rq.filter(r=>r.status==='accepted'),pending=rq.filter(r=>r.status==='pending');
  const given=allFeedback.filter(f=>f.author_id===user.id);
- const row=r=>{const a=appById(r.target_app_id);const n=given.filter(f=>f.request_id===r.id).length;return '<div class="row"><div data-open="'+esc(r.target_app_id)+'" style="cursor:pointer">'+(a?appIcon(a):'<div class="app-icon">📱</div>')+'</div><div class="grow"><b>'+esc(a?.name||'App')+'</b><span class="muted small">'+(r.mode==='exchange'?'Swap':'Testing')+' since '+fmtDate(r.updated_at||r.created_at)+(n?' · '+n+' feedback sent':'')+'</span></div><div class="acts">'+(a&&(a.build_path||okUrl(a.download_url))?'<button class="btn sm line" data-dl="'+esc(r.target_app_id)+'">'+icon('download')+'Get build</button>':'')+'<button class="btn sm" data-fb="'+esc(r.id)+'">Give feedback</button></div></div>'};
- return '<div class="page-head"><div><h1>My testing</h1><p>Apps you\'re testing. Try them out, then tell the maker what you found.</p></div></div>'+
+ const row=r=>{const a=appById(r.target_app_id);const fb=given.filter(f=>f.request_id===r.id);const rs=replies.filter(x=>fb.some(f=>f.id===x.feedback_id)&&x.author_id!==user.id).length;return '<div class="row"><div class="click" data-test="'+esc(r.id)+'">'+(a?appIcon(a):'<div class="app-icon">📱</div>')+'</div><div class="grow click" data-test="'+esc(r.id)+'"><b>'+esc(a?.name||'App')+'</b><span class="muted small">'+(r.mode==='exchange'?'Swap':'Testing')+' since '+fmtDate(r.updated_at||r.created_at)+(fb.length?' · '+plural(fb.length,'feedback note')+' sent':'')+(rs?' · <span class="new-dot">'+rs+(rs===1?' reply':' replies')+'</span>':'')+'</span></div><div class="acts"><button class="btn sm line" data-test="'+esc(r.id)+'">'+icon('chat')+'Open</button><button class="btn sm" data-fb="'+esc(r.id)+'">Give feedback</button></div></div>'};
+ return head('My testing','Apps you\'re testing. Tap one to see your feedback, the maker\'s replies and your comments.')+
  '<div class="card">'+(active.length?active.map(row).join(''):'<div class="empty"><div class="big">🧪</div><b>You\'re not testing anything yet</b>Pick an app on Discover and ask to test it.<br><br><button class="btn" data-go="discover">Browse apps</button></div>')+'</div>'+
  (pending.length?'<div class="section-title">Waiting for the maker</div><div class="card">'+pending.map(r=>{const a=appById(r.target_app_id);return '<div class="row"><div class="grow"><b>'+esc(a?.name||'App')+'</b><span class="muted small">Swap request sent '+fmtDate(r.created_at)+'</span></div><span class="pill warn">Pending</span></div>'}).join('')+'</div>':'');
 }
@@ -355,9 +530,10 @@ function myAppsPage(){
  const list=apps.filter(a=>a.owner_id===user.id);
  const received=allFeedback.filter(f=>f.creator_id===user.id);
  const testers=id=>allRequests.filter(r=>r.target_app_id===id&&r.status==='accepted').length;
- return '<div class="page-head"><div><h1>My apps</h1><p>Your listings, testers and the feedback they sent.</p></div><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>'+
- (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+t+' tester'+(t===1?'':'s')+' · '+fb+' feedback'+(a.build_path?' · Build uploaded':'')+'</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>':
- '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>');
+ return head('My apps','Your listings, testers and the feedback they sent.','<button class="btn" data-act="newapp">'+icon('plus')+'Add app</button>')+
+ (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+plural(t,'tester')+' · '+fb+' feedback</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>'+
+ '<button class="card pad boost-cta" data-go="premium">'+icon('bolt')+'<div class="grow"><b>Boost your apps</b><span class="muted small">Get to the top of Discover and into featured spots. Coming soon.</span></div><span class="pill warn">Soon</span></button>':
+ '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>');
 }
 
 function requestsPage(){
@@ -366,25 +542,64 @@ function requestsPage(){
  const status=s=>s==='accepted'?'<span class="pill ok">Accepted</span>':s==='pending'?'<span class="pill warn">Pending</span>':'<span class="pill bad">'+esc(String(s||'').charAt(0).toUpperCase()+String(s||'').slice(1))+'</span>';
  const inRow=r=>{const a=appById(r.target_app_id),t=appById(r.tester_app_id);return '<div class="row"><div class="grow"><b>'+esc(a?.name||'Your app')+'</b><span class="muted small">'+(r.mode==='exchange'?'Swap tests'+(t?' with '+esc(t.name):''):'A tester joined')+' · '+fmtDate(r.created_at)+'</span></div><div class="acts">'+(r.status==='pending'?'<button class="btn sm" data-accept="'+esc(r.id)+'">Accept</button><button class="btn sm danger" data-decline="'+esc(r.id)+'">Decline</button>':status(r.status))+'</div></div>'};
  const outRow=r=>{const a=appById(r.target_app_id);return '<div class="row"><div class="grow"><b>'+esc(a?.name||'App')+'</b><span class="muted small">'+(r.mode==='exchange'?'Swap tests':'Testing')+' · '+fmtDate(r.created_at)+'</span></div>'+status(r.status)+'</div>'};
- return '<div class="page-head"><div><h1>Requests</h1><p>Testing requests for your apps, and the ones you sent.</p></div></div>'+
+ return head('Requests','Testing requests for your apps, and the ones you sent.')+
  '<div class="section-title" style="margin-top:0">For your apps</div><div class="card">'+(incoming.length?incoming.map(inRow).join(''):'<div class="empty">No requests for your apps yet.</div>')+'</div>'+
  '<div class="section-title">Sent by you</div><div class="card">'+(sent.length?sent.map(outRow).join(''):'<div class="empty">You haven\'t sent any requests yet.</div>')+'</div>';
 }
 
+function settingsPage(){
+ const p=profile||{},u=unread();
+ const nav=(attr,ic,label,extra)=>'<button class="nav" '+attr+'>'+icon(ic)+'<span class="grow">'+label+'</span>'+(extra||'')+'</button>';
+ const ext=(href,ic,label,sub)=>'<a class="nav" href="'+href+'" target="_blank" rel="noopener">'+icon(ic)+'<span class="grow">'+label+'<small class="muted">'+sub+'</small></span></a>';
+ return head('Settings','Your profile, messages and ways to reach us.')+
+ '<button class="card pad profile-card" data-go="profile">'+avatar(p,'lg')+'<div class="grow"><b>'+esc(p.display_name||'Your name')+'</b><span class="muted small">'+esc(user.email||'')+'</span>'+(isAdmin()?'<span class="pill warn" style="margin-top:6px">Admin</span>':'')+'</div><span class="muted small">Edit profile ›</span></button>'+
+ '<div class="section-title">Community</div><div class="card menu">'+nav('data-act="inbox"','mail','Inbox',u?'<span class="badge">'+u+'</span>':'')+nav('data-go="top"','trophy','This week\'s highlights')+nav('data-go="premium"','bolt','Boost your apps','<span class="pill warn">Coming soon</span>')+(isAdmin()?nav('data-go="admin"','admin','Admin dashboard'):'')+'</div>'+
+ '<div class="section-title">Help and feedback</div><div class="card menu">'+nav('data-act="sitefb"','chat','Send us feedback')+nav('data-act="help"','help','How it works')+nav('data-go="privacy"','lock','Privacy policy')+'</div>'+
+ '<div class="section-title">Reach us</div><div class="card menu">'+ext(CONTACT.website,'globe','Website','instapped.com')+ext(CONTACT.facebook,'link','Facebook','facebook.com/instapped')+ext('mailto:'+CONTACT.email,'mail','Email',CONTACT.email)+'</div>'+
+ '<div class="card menu" style="margin-top:16px"><button class="nav" style="color:var(--danger)" data-act="signout">'+icon('logout')+'Sign out</button></div>';
+}
+
 function profilePage(){
  const p=profile||{};
- return '<div class="page-head"><div><h1>Profile</h1><p>How other makers see you.</p></div></div>'+
- '<div class="card pad" style="display:flex;align-items:center;gap:16px;margin-bottom:16px"><div class="avatar lg">'+initial()+'</div><div style="min-width:0"><b style="font-size:18px">'+esc(p.display_name||'Your name')+'</b><div class="muted small" style="overflow-wrap:anywhere">'+esc(user.email||'')+'</div>'+(isAdmin()?'<span class="pill warn" style="margin-top:6px">Admin</span>':'')+'</div></div>'+
- '<form class="card pad form" id="profileForm"><div class="two"><div><label class="lbl" for="pf-dn">Display name</label><input class="field" id="pf-dn" name="display_name" maxlength="60" value="'+esc(p.display_name)+'"></div><div><label class="lbl" for="pf-un">Username</label><input class="field" id="pf-un" name="username" maxlength="40" value="'+esc(p.username)+'"></div></div><div><label class="lbl" for="pf-bio">About you</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="500" placeholder="What do you build?">'+esc(p.bio)+'</textarea></div><div><label class="lbl" for="pf-web">Website</label><input class="field" id="pf-web" name="website_url" type="url" placeholder="https://" value="'+esc(p.website_url)+'"></div><div><button class="btn">Save profile</button></div></form>'+
- '<div class="card menu" style="margin-top:16px;overflow:hidden">'+(isAdmin()?'<button class="nav" data-go="admin">'+icon('admin')+'Admin dashboard</button>':'')+'<button class="nav" data-act="help">'+icon('help')+'How it works</button><button class="nav" style="color:var(--danger)" data-act="signout">'+icon('logout')+'Sign out</button></div>';
+ return backTo('settings','Settings')+head('Profile','How other makers see you.')+
+ '<div class="card pad photo-row">'+avatar(p,'lg')+'<div class="grow"><b style="font-size:18px">'+esc(p.display_name||'Your name')+'</b><div class="muted small" style="overflow-wrap:anywhere">'+esc(user.email||'')+'</div><div class="photo-acts"><label class="btn sm line" for="pf-photo">Change photo</label><input class="hidden-file" type="file" id="pf-photo" accept="image/png,image/jpeg,image/webp,image/gif">'+(okUrl(p.avatar_url)?'<button class="btn sm soft" data-act="rmphoto">Remove</button>':'')+'</div><div class="hint">PNG, JPG, WebP or GIF, 2 MB or less.</div></div></div>'+
+ '<form class="card pad form" id="profileForm" style="margin-top:16px"><div class="two"><div><label class="lbl" for="pf-dn">Display name</label><input class="field" id="pf-dn" name="display_name" maxlength="60" value="'+esc(p.display_name)+'"></div><div><label class="lbl" for="pf-un">Username</label><input class="field" id="pf-un" name="username" maxlength="40" value="'+esc(p.username)+'"></div></div><div><label class="lbl" for="pf-bio">About you</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="500" placeholder="What do you build?">'+esc(p.bio)+'</textarea></div><div><label class="lbl" for="pf-web">Website</label><input class="field" id="pf-web" name="website_url" type="url" placeholder="https://" value="'+esc(p.website_url)+'"></div><div><button class="btn">Save profile</button></div></form>'+
+ '<button class="card pad boost-cta" data-maker="'+esc(user.id)+'" style="margin-top:16px">'+icon('profile')+'<div class="grow"><b>See your public page</b><span class="muted small">Your apps, listed under your name.</span></div></button>';
+}
+
+function privacyPage(){
+ const s=(t,b)=>'<h2>'+t+'</h2><p>'+b+'</p>';
+ return backTo(user?'settings':'discover',user?'Settings':'Discover')+head('Privacy policy','How instApped Community handles your information.')+
+ '<div class="card pad legal">'+
+ s('What we collect','Your email address, password (stored only as a secure hash), the name, photo and details you add to your profile, the apps, links and icons you share, and the testing requests, feedback, comments, replies and messages you send here.')+
+ s('What others can see','Your display name, username, photo, bio and website, your published apps, and your comments. Your email address is never shown to other members. Feedback you send is shared with the app\'s maker.')+
+ s('How we use it','To run the community: to show apps, connect testers with makers, send you updates in your inbox, show highlights of the week, and improve the service. instApped Community shows ads chosen by instApped.')+
+ s('Our access','The owner of instApped Community has the right to review user data, apps and information as needed, and when required by law.')+
+ s('Your choices','You can edit your profile, hide or delete your apps, and delete your comments at any time. To ask about your data or close your account, email <a href="mailto:'+CONTACT.email+'">'+CONTACT.email+'</a>.')+
+ '<p class="muted small">Last updated '+fmtDate('2026-12-14')+'.</p></div>';
+}
+
+function premiumPage(){
+ const step=(n,t,d)=>'<div class="step"><span class="step-n">'+n+'</span><div><b>'+t+'</b><span class="muted small">'+d+'</span></div></div>';
+ return backTo(user?'settings':'discover',user?'Settings':'Discover')+
+ '<div class="premium-hero">'+icon('bolt')+'<span class="pill warn">Coming soon</span><h1>Boost your apps</h1><p>Get your apps in front of more testers. Premium isn\'t available yet, but here\'s how it will work.</p></div>'+
+ '<div class="perks"><div class="card pad">'+icon('trophy')+'<b>Top of Discover</b><span class="muted small">Boosted apps show first on Discover and in search, with a Boosted badge.</span></div><div class="card pad">'+icon('megaphone')+'<b>Featured in ads</b><span class="muted small">Your app can appear in the featured spots across the community.</span></div><div class="card pad">'+icon('testing')+'<b>More testers, faster</b><span class="muted small">More people see your app, so you get feedback sooner.</span></div></div>'+
+ '<div class="section-title">How it will work</div><div class="card pad steps">'+step(1,'Pick an app','Choose one of your published apps to boost.')+step(2,'Choose how long','Boost it for a set number of days.')+step(3,'Watch the testers come in','Your app moves up, and you see the results in My apps.')+'</div>'+
+ '<button class="btn block" disabled style="margin-top:18px">Coming soon</button><p class="muted small" style="text-align:center">You can\'t buy a boost yet. We\'ll let you know in your inbox when it opens.</p>';
 }
 
 function adminPage(){
  const pub=apps.filter(a=>a.is_published);
- return '<div class="page-head"><div><h1>Admin</h1><p>Everything happening in the community.</p></div></div>'+
+ const member=id=>members.find(m=>m.id===id);
+ return head('Admin','Everything happening in the community.')+
  '<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="card stat"><b>'+members.length+'</b><span>Members</span></div><div class="card stat"><b>'+pub.length+'</b><span>Live apps</span></div><div class="card stat"><b>'+allRequests.length+'</b><span>Testing requests</span></div><div class="card stat"><b>'+allFeedback.length+'</b><span>Feedback sent</span></div></div>'+
- '<div class="section-title">Apps</div><div class="card">'+(apps.length?apps.map(a=>'<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">by '+esc(a.profiles?.display_name||'Unknown')+' · added '+fmtDate(a.created_at)+'</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span><button class="btn sm line" data-hide="'+esc(a.id)+'">Hide</button>':'<span class="pill">Hidden or draft</span>')+'</div></div>').join(''):'<div class="empty">No apps yet.</div>')+'</div>'+
- '<div class="section-title">Newest members</div><div class="card">'+(members.length?members.slice(0,25).map(m=>'<div class="row"><div class="avatar">'+esc((m.display_name||'?').slice(0,1).toUpperCase())+'</div><div class="grow"><b>'+esc(m.display_name||'Member')+'</b><span class="muted small">Joined '+fmtDate(m.created_at)+'</span></div>'+(m.role==='admin'?'<span class="pill warn">Admin</span>':'')+'</div>').join(''):'<div class="empty">No members yet.</div>')+'</div>';
+ '<div class="section-title">Send an announcement</div><form class="card pad form" id="annForm"><div><label class="lbl" for="an-title">Title</label><input class="field" id="an-title" name="title" maxlength="120" required></div><div><label class="lbl" for="an-body">Message</label><textarea class="field" id="an-body" name="body" rows="3" maxlength="2000"></textarea></div><div class="hint">Everyone sees it in their inbox, under the envelope at the top.</div><div><button class="btn">'+icon('megaphone')+'Send to everyone</button></div></form>'+
+ (announcements.length?'<div class="card" style="margin-top:12px">'+announcements.slice().sort(byDate).reverse().map(x=>'<div class="row"><div class="grow"><b>'+esc(x.title)+'</b><span class="muted small">'+fmtDate(x.created_at)+(x.body?' · '+esc(x.body.slice(0,80)):'')+'</span></div><button class="btn sm danger" data-delann="'+esc(x.id)+'">Delete</button></div>').join('')+'</div>':'')+
+ '<div class="section-title">Message one member</div><form class="card pad form" id="msgForm"><div><label class="lbl" for="mg-to">To</label><select class="field" id="mg-to" name="user_id" required><option value="">Choose a member</option>'+members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.display_name||'Member')+(m.username?' (@'+esc(m.username)+')':'')+'</option>').join('')+'</select></div><div><label class="lbl" for="mg-title">Title</label><input class="field" id="mg-title" name="title" maxlength="120" required></div><div><label class="lbl" for="mg-body">Message</label><textarea class="field" id="mg-body" name="body" rows="3" maxlength="2000"></textarea></div><div><button class="btn">'+icon('mail')+'Send message</button></div></form>'+
+ '<div class="section-title section-row"><span>Ads</span><button class="btn sm" data-act="newad">'+icon('plus')+'New ad</button></div><div class="card">'+(ads.length?ads.slice().sort((a,b)=>(a.sort||0)-(b.sort||0)).map(ad=>'<div class="row"><div class="grow"><b>'+esc(ad.title)+'</b><span class="muted small">'+esc(ad.body||'')+'</span></div><div class="acts">'+(ad.active?'<span class="pill ok dot">Showing</span>':'<span class="pill">Paused</span>')+'<button class="btn sm soft" data-adedit="'+esc(ad.id)+'">Edit</button></div></div>').join(''):'<div class="empty">No ads yet. Discover shows the instApped promo until you add one.</div>')+'</div>'+
+ '<div class="section-title">Feedback from members</div><div class="card">'+(siteFeedback.length?siteFeedback.map(f=>'<div class="row top"><div class="grow"><b>'+esc(f.profiles?.display_name||member(f.user_id)?.display_name||'Member')+' <span class="pill">'+esc(f.kind||'Feedback')+'</span></b><p class="prewrap" style="margin:6px 0">'+esc(f.body)+'</p><span class="muted small">'+fmtDate(f.created_at)+'</span></div><button class="btn sm line" data-msgto="'+esc(f.user_id)+'">Reply</button></div>').join(''):'<div class="empty">No feedback yet.</div>')+'</div>'+
+ '<div class="section-title">All apps</div><div class="card">'+(apps.length?apps.map(a=>'<div class="row">'+appIcon(a)+'<div class="grow click" data-open="'+esc(a.id)+'"><b>'+esc(a.name)+'</b><span class="muted small">by '+esc(a.profiles?.display_name||'Unknown')+' · added '+fmtDate(a.created_at)+'</span></div><div class="acts"><button class="btn sm line" data-open="'+esc(a.id)+'">Open</button>'+(a.is_published?'<span class="pill ok dot">Live</span><button class="btn sm line" data-hide="'+esc(a.id)+'">Hide</button>':'<span class="pill">Hidden or draft</span>')+'</div></div>').join(''):'<div class="empty">No apps yet.</div>')+'</div>'+
+ '<div class="section-title">Newest members</div><div class="card">'+(members.length?members.slice(0,25).map(m=>'<div class="row">'+avatar(m)+'<div class="grow click" data-maker="'+esc(m.id)+'"><b>'+esc(m.display_name||'Member')+'</b><span class="muted small">Joined '+fmtDate(m.created_at)+'</span></div>'+(m.role==='admin'?'<span class="pill warn">Admin</span>':'')+'</div>').join(''):'<div class="empty">No members yet.</div>')+'</div>';
 }
 
 /* ---------- Sign in ---------- */
@@ -397,7 +612,7 @@ function authView(){
  '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div></div>'+
  '<div id="authErr" class="form-error hidden" role="alert"></div><button class="btn block" id="authBtn">'+(up?'Create account':'Sign in')+'</button></form>'+
  '<div class="auth-alt">'+(up?'Already have an account? <button type="button" data-mode="signin">Sign in</button>':'New here? <button type="button" data-mode="signup">Create an account</button>')+'</div></div>'+
- '<p class="auth-alt"><a href="#/discover" style="color:var(--muted)">Browse apps without signing in</a></p></div>';
+ '<p class="auth-alt"><a href="#/discover" style="color:var(--muted)">Browse apps without signing in</a> · <a href="#/privacy" style="color:var(--muted)">Privacy</a></p></div>';
  setTimeout(()=>$(up?'#au-name':'#au-email')?.focus(),50);
  $('#authForm').onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')||'').trim(),password=String(f.get('password')||''),err=$('#authErr'),btn=$('#authBtn');
@@ -420,12 +635,23 @@ function sheet(title,body,foot,opts={}){
 }
 function closeSheet(w){if(!w)return;if(w.dataset.route&&route().name==='app'){go('discover');return}w.remove();if(!document.querySelector('.sheet-wrap'))document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const w=[...document.querySelectorAll('.sheet-wrap')].pop();if(w)closeSheet(w)}});
+function reopen(w,fn){const y=w.querySelector('.sheet')?.scrollTop||0;w.remove();const n=fn();const s=n?.querySelector?.('.sheet');if(s)s.scrollTop=y}
+
+function canGet(a){const req=user&&allRequests.find(r=>r.target_app_id===a.id&&r.requester_id===user.id&&r.status==='accepted');return !!user&&(a.owner_id===user.id||!!req||isAdmin())}
+function accessLinks(a,full){
+ const out=[];const btn=(url,label,ic)=>'<a class="btn sm line" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+icon(ic)+esc(label)+'</a>';
+ if(okUrl(a.website_url))out.push(btn(a.website_url,'Website','globe'));
+ if(full){if(okUrl(a.download_url))out.push(btn(a.download_url,'App link','download'));(Array.isArray(a.links)?a.links:[]).forEach(l=>{if(okUrl(l.url))out.push(btn(l.url,l.label||'Link','link'))});if(a.build_path)out.push('<button class="btn sm line" data-dl="'+esc(a.id)+'">'+icon('download')+'Get build</button>')}
+ return out;
+}
+function steps(a){return '<div class="callout"><b>What the maker wants tested</b><span class="prewrap">'+esc(a.testing_rules||'Use the app as you normally would and share what you notice.')+'</span></div>'+(a.test_steps?'<div class="callout steps-callout"><b>Instructions to follow</b><span class="prewrap">'+esc(a.test_steps)+'</span></div>':'')}
+function who(x,ownerId){const p=x.profiles||{};return '<div class="who">'+avatar(p,'xs')+'<b class="small">'+esc(p.display_name||'Member')+'</b>'+(ownerId&&x.author_id===ownerId?'<span class="pill warn">Maker</span>':'')+'<span class="muted small">· '+fmtDate(x.created_at)+'</span></div>'}
 
 function openApp(id){
  const a=appById(id);if(!a){toast('That app isn\'t available.');go('discover');return}
  const own=a.owner_id===user?.id;
  const req=user&&allRequests.find(r=>r.target_app_id===a.id&&r.requester_id===user.id&&['pending','accepted'].includes(r.status));
- const canDl=own||req?.status==='accepted';
+ const full=canGet(a);
  let action;
  if(!user)action='<button class="btn block" data-go="signin" data-mode="signup">Sign in to test this app</button>';
  else if(own)action='<button class="btn block soft" data-edit="'+esc(a.id)+'">Edit your listing</button>';
@@ -433,27 +659,55 @@ function openApp(id){
  else if(req)action='<button class="btn block soft" disabled>Swap request pending</button>';
  else if(a.testing_open)action='<button class="btn block" data-req="'+esc(a.id)+'">Request to test</button>';
  else action='<button class="btn block soft" disabled>Not taking testers right now</button>';
- const links=[];
- if(okUrl(a.website_url))links.push('<a class="btn sm line" href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">'+icon('link')+'Website</a>');
- if(canDl&&(a.build_path||okUrl(a.download_url)))links.push('<button class="btn sm line" data-dl="'+esc(a.id)+'">'+icon('download')+'Get build</button>');
- const body='<div class="app-top">'+appIcon(a,true)+'<div style="min-width:0"><h2 style="margin:0;font-size:22px;letter-spacing:-.02em">'+esc(a.name)+'</h2><div class="muted small">by '+esc(a.profiles?.display_name||'Community maker')+'</div><div class="detail-meta"><span class="pill">'+esc(a.platform||'App')+'</span>'+(a.category?'<span class="pill">'+esc(a.category)+'</span>':'')+(a.version?'<span class="pill">v'+esc(a.version)+'</span>':'')+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'')+'</div></div></div>'+
- (links.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">'+links.join('')+'</div>':'')+
- '<p class="prewrap" style="margin:18px 0">'+esc(a.description||a.short_description||'')+'</p>'+
- '<div class="callout"><b>What the maker wants tested</b><span class="prewrap">'+esc(a.testing_rules||'Use the app as you normally would and share what you notice.')+'</span></div>'+
- (canDl?'<p class="hint">Only install builds you trust, and check app permissions before you install.</p>':'')+
+ const links=accessLinks(a,full);const hiddenCount=(okUrl(a.download_url)?1:0)+(Array.isArray(a.links)?a.links.length:0);
+ const more=apps.filter(x=>x.owner_id===a.owner_id&&x.id!==a.id&&x.is_published);
+ const body='<div class="app-top">'+appIcon(a,true)+'<div style="min-width:0"><h2 style="margin:0;font-size:22px;letter-spacing:-.02em">'+esc(a.name)+'</h2>'+makerLine(a)+'<div class="detail-meta"><span class="pill">'+esc(a.platform||'App')+'</span>'+(a.category?'<span class="pill">'+esc(a.category)+'</span>':'')+(a.version?'<span class="pill">v'+esc(a.version)+'</span>':'')+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'')+(isAdmin()&&!a.is_published?'<span class="pill">Not on Discover</span>':'')+'</div></div></div>'+
+ (links.length?'<div class="link-btns">'+links.join('')+'</div>':'')+
+ (!full&&hiddenCount?'<p class="hint">'+(hiddenCount===1?'The app link opens':'The app links open')+' for testers. Request to test to get '+(hiddenCount===1?'it':'them')+'.</p>':'')+
+ '<p class="prewrap" style="margin:18px 0">'+esc(a.description||a.short_description||'')+'</p>'+steps(a)+
+ (full&&!own?'<p class="hint">Only install apps you trust, and check app permissions before you install.</p>':'')+
+ (more.length?'<div class="section-title">More from '+esc(a.profiles?.display_name||'this maker')+'</div><div class="mini-list">'+more.slice(0,4).map(x=>'<button class="mini" data-open="'+esc(x.id)+'">'+appIcon(x)+'<span>'+esc(x.name)+'</span></button>').join('')+(more.length>4?'<button class="mini" data-maker="'+esc(a.owner_id)+'"><span class="app-icon">+'+(more.length-4)+'</span><span>See all</span></button>':'')+'</div>':'')+
  '<div class="section-title">Comments</div><div id="comments"><div class="muted small">Loading…</div></div>';
- const w=sheet(a.name,body,action,{route:id});loadComments(a.id,w);
+ const w=sheet(a.name,body,action,{route:id});loadComments(a.id,w.querySelector('#comments'));
 }
-async function loadComments(appId,w){
- const box=w.querySelector('#comments');if(!box)return;
- const {data,error}=await sb.from('app_comments').select('*,profiles(display_name,username)').eq('app_id',appId).order('created_at',{ascending:false});
+async function loadComments(appId,box,onlyMine){
+ if(!box)return;
+ const {data,error}=await sb.from('app_comments').select('*').eq('app_id',appId).order('created_at',{ascending:true});
  if(!box.isConnected)return;
  if(error){box.innerHTML='<div class="muted small">Comments couldn\'t load right now.</div>';return}
- const a=appById(appId);
- box.innerHTML=(data.length?data.map(c=>'<div class="comment"><b class="small">'+esc(c.profiles?.display_name||'Member')+'</b> <span class="muted small">· '+fmtDate(c.created_at)+'</span><p>'+esc(c.body)+'</p></div>').join(''):'<div class="muted small">No comments yet.</div>')+
- (user&&a?.is_published?'<form id="commentForm" style="margin-top:12px;display:flex;gap:8px;align-items:flex-end"><textarea class="field" name="body" rows="1" maxlength="2000" required placeholder="Write a comment" aria-label="Write a comment"></textarea><button class="btn sm">Post</button></form>':'');
- const f=box.querySelector('#commentForm');
- if(f)f.onsubmit=async e=>{e.preventDefault();const body=String(new FormData(f).get('body')||'').trim();if(!body)return;f.querySelector('button').disabled=true;const {error}=await sb.from('app_comments').insert({app_id:appId,body});if(error){toast(error.message);f.querySelector('button').disabled=false;return}loadComments(appId,w)};
+ const a=appById(appId),ownerId=a?.owner_id;
+ let tops=data.filter(c=>!c.parent_id).reverse();const kids=id=>data.filter(c=>c.parent_id===id);
+ if(onlyMine)tops=tops.filter(c=>c.author_id===user.id||kids(c.id).some(k=>k.author_id===user.id));
+ const canReply=!!user&&a?.is_published;
+ box.innerHTML=(tops.length?tops.map(c=>'<div class="comment">'+who(c,ownerId)+'<p>'+esc(c.body)+'</p>'+(canReply?'<button class="linkbtn" data-reply="'+esc(c.id)+'">Reply</button>':'')+(kids(c.id).length?'<div class="replies">'+kids(c.id).map(k=>'<div class="comment">'+who(k,ownerId)+'<p>'+esc(k.body)+'</p></div>').join('')+'</div>':'')+(canReply?'<form class="inline-form replyForm hidden" data-parent="'+esc(c.id)+'"><textarea class="field" name="body" rows="1" maxlength="2000" required placeholder="Write a reply" aria-label="Write a reply"></textarea><button class="btn sm">Reply</button></form>':'')+'</div>').join(''):'<div class="muted small">'+(onlyMine?'You haven\'t commented on this app yet.':'No comments yet.')+'</div>')+
+ (canReply&&!onlyMine?'<form class="inline-form commentForm" style="margin-top:12px"><textarea class="field" name="body" rows="1" maxlength="2000" required placeholder="Write a comment" aria-label="Write a comment"></textarea><button class="btn sm">Post</button></form>':'');
+ box.querySelectorAll('form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const body=String(new FormData(f).get('body')||'').trim();if(!body)return;const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('app_comments').insert({app_id:appId,body,...(f.dataset.parent?{parent_id:f.dataset.parent}:{})});if(error){toast(error.message);b.disabled=false;return}loadComments(appId,box,onlyMine)});
+}
+
+function fbThread(f,asMaker){
+ const rs=replies.filter(x=>x.feedback_id===f.id).sort(byDate);
+ return '<div class="thread"><div class="who"><span class="pill">'+esc(f.kind||'Feedback')+'</span>'+(asMaker?'<span class="small"><b>'+esc(f.profiles?.display_name||'A tester')+'</b></span>':'')+'<span class="muted small">'+fmtDate(f.created_at)+'</span></div><p class="prewrap">'+esc(f.body)+'</p>'+
+ (rs.length?'<div class="replies">'+rs.map(x=>'<div class="comment">'+who(x,f.creator_id)+'<p>'+esc(x.body)+'</p></div>').join('')+'</div>':'')+
+ '<form class="inline-form fbReplyForm" data-fid="'+esc(f.id)+'"><textarea class="field" name="body" rows="1" maxlength="3000" required placeholder="'+(asMaker?'Reply to this tester':'Reply to the maker')+'" aria-label="Write a reply"></textarea><button class="btn sm">Reply</button></form></div>';
+}
+function testDetailSheet(reqId){
+ const r=allRequests.find(x=>x.id===reqId);if(!r)return;const a=appById(r.target_app_id)||{id:r.target_app_id,name:'App'};
+ const fb=allFeedback.filter(f=>f.app_id===r.target_app_id&&f.author_id===user.id).sort(byDate).reverse();
+ const links=a.owner_id?accessLinks(a,true):[];
+ const body='<div class="app-top">'+appIcon(a,true)+'<div style="min-width:0"><h2 style="margin:0;font-size:20px">'+esc(a.name)+'</h2>'+(a.owner_id?makerLine(a):'')+'</div></div>'+
+ (links.length?'<div class="link-btns">'+links.join('')+'</div>':'')+
+ '<div style="margin-top:16px">'+(a.owner_id?steps(a):'')+'</div>'+
+ '<div class="section-title section-row"><span>Your feedback</span><button class="btn sm" data-fb="'+esc(r.id)+'">'+icon('plus')+'New feedback</button></div>'+
+ (fb.length?fb.map(f=>fbThread(f,false)).join(''):'<div class="card empty">You haven\'t sent feedback yet. When you do, the maker\'s replies show up here.</div>')+
+ '<div class="section-title">Your comments</div><div id="myComments"><div class="muted small">Loading…</div></div>';
+ const w=sheet(a.name,body,'<button class="btn block soft" data-open="'+esc(a.id)+'">Open app page</button>');
+ w.reopen=()=>testDetailSheet(reqId);
+ loadComments(a.id,w.querySelector('#myComments'),true);return w;
+}
+function feedbackViewSheet(appId){
+ const a=appById(appId);const list=allFeedback.filter(f=>f.app_id===appId&&f.creator_id===user.id).sort(byDate).reverse();
+ const w=sheet('Feedback on '+(a?.name||'your app'),list.length?list.map(f=>fbThread(f,true)).join(''):'<div class="empty"><div class="big">💬</div><b>No feedback yet</b>When testers send feedback, it shows up here and you can reply.</div>');
+ w.reopen=()=>feedbackViewSheet(appId);return w;
 }
 
 function requestSheet(appId){
@@ -463,7 +717,7 @@ function requestSheet(appId){
  '<label class="opt"><input type="radio" name="mode" value="test_only" checked><div><b>Just test it</b><span class="muted small">You can start right away.</span></div></label>'+
  '<label class="opt"><input type="radio" name="mode" value="exchange" '+(own.length?'':'disabled')+'><div><b>Swap tests</b><span class="muted small">'+(own.length?'You test theirs and they test yours. The maker needs to accept.':'Publish an app of your own to swap tests.')+'</span></div></label>'+
  (own.length?'<div id="swapPick" class="hidden" style="margin:6px 0 14px"><label class="lbl" for="swapApp">Your app for them to test</label><select class="field" id="swapApp">'+own.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></div>':'')+
- '<div class="callout" style="margin:8px 0 14px"><b>What the maker wants tested</b><span class="prewrap">'+esc(a.testing_rules||'Use the app as you normally would and share what you notice.')+'</span></div>'+
+ '<div style="margin:8px 0 14px">'+steps(a)+'</div>'+
  '<label class="check"><input type="checkbox" id="agree"> I\'ll follow these instructions and send my feedback here.</label>';
  const w=sheet('Request to test',body,'<button class="btn block" id="sendReq">Send request</button>');
  w.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>w.querySelector('#swapPick')?.classList.toggle('hidden',w.querySelector('input[name=mode]:checked').value!=='exchange'));
@@ -490,53 +744,72 @@ function feedbackSheet(reqId){
  };
 }
 
-function feedbackViewSheet(appId){
- const a=appById(appId);const list=allFeedback.filter(f=>f.app_id===appId&&f.creator_id===user.id);
- sheet('Feedback on '+(a?.name||'your app'),list.length?list.map(f=>'<div class="comment"><span class="pill">'+esc(f.kind||'Feedback')+'</span> <span class="muted small">'+fmtDate(f.created_at)+'</span><p>'+esc(f.body)+'</p></div>').join(''):'<div class="empty"><div class="big">💬</div><b>No feedback yet</b>When testers send feedback, it shows up here.</div>');
+function siteFeedbackSheet(){
+ const body='<p class="muted" style="margin-top:0">Tell us what you think of instApped Community. We read every message.</p><form class="form" id="sfForm"><div><label class="lbl" for="sf-kind">About</label><select class="field" id="sf-kind" name="kind"><option>Idea</option><option>Problem</option><option>Question</option><option>Other</option></select></div><div><label class="lbl" for="sf-body">Message</label><textarea class="field" id="sf-body" name="body" rows="6" maxlength="5000" required></textarea></div></form>';
+ const w=sheet('Send us feedback',body,'<button class="btn block" id="sendSf">Send</button>');
+ w.querySelector('#sendSf').onclick=async e=>{const d=Object.fromEntries(new FormData(w.querySelector('#sfForm')));if(!String(d.body||'').trim())return toast('Write your message first.');e.target.disabled=true;e.target.textContent='Sending…';const {error}=await sb.from('site_feedback').insert({kind:d.kind,body:d.body});if(error){e.target.disabled=false;e.target.textContent='Send';return toast(error.message)}w.remove();toast('Thanks! We got your message.');if(isAdmin())refresh()};
 }
 
+/* Icons: checked for size, shrunk to 256 px where the browser can, then saved. */
+async function shrink(file){try{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||typeof createImageBitmap!=='function')return file;const bmp=await createImageBitmap(file);const s=Math.min(1,256/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/webp',.9));return blob&&blob.size<file.size?new File([blob],'icon.'+(blob.type==='image/webp'?'webp':'png'),{type:blob.type}):file}catch{return file}}
+async function uploadIconFile(file){if(!file||!file.size)return null;if(file.size>2*1024*1024){toast('Icons must be 2 MB or less.');return null}if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){toast('Use a PNG, JPG, WebP or GIF image.');return null}const {data,error}=await sb.uploadIcon(await shrink(file));if(error){toast(error.message);return null}return data?.url||null}
+
+function linkRow(l){const label=l?.label||'';const opts=LINK_TYPES.includes(label)||!label?LINK_TYPES:[label,...LINK_TYPES];return '<div class="link-row"><select class="field" aria-label="Link type">'+opts.map(x=>'<option'+(x===(label||'Pre-registration form')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><input class="field" type="url" placeholder="https://" value="'+esc(l?.url)+'" aria-label="Link address"><button type="button" class="btn icon soft" data-act="rmlink" aria-label="Remove this link">'+icon('close')+'</button></div>'}
 function appFormSheet(id){
  const a=appById(id)||{testing_open:true};
  const plat=['Android','Web','iOS','Windows','Other'];
  const body='<form class="form" id="appForm">'+
+ '<div class="icon-pick"><div id="iconPrev">'+appIcon(a,true)+'</div><div class="grow"><label class="lbl" for="af-icon">App icon</label><div class="photo-acts"><label class="btn sm line" for="af-iconfile">Upload icon</label><input class="hidden-file" id="af-iconfile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><input class="field" id="af-icon" name="icon_url" type="url" value="'+esc(a.icon_url)+'" placeholder="Or paste an icon link (https://)"><div class="hint">PNG, JPG, WebP or GIF, 2 MB or less.</div></div></div>'+
  '<div><label class="lbl" for="af-name">App name</label><input class="field" id="af-name" name="name" required maxlength="80" value="'+esc(a.name)+'"></div>'+
  '<div><label class="lbl" for="af-short">One-line description</label><input class="field" id="af-short" name="short_description" required maxlength="180" value="'+esc(a.short_description)+'" placeholder="What does it do, in a sentence?"></div>'+
  '<div class="two"><div><label class="lbl" for="af-cat">Category</label><input class="field" id="af-cat" name="category" maxlength="40" value="'+esc(a.category)+'" placeholder="e.g. Productivity"></div><div><label class="lbl" for="af-plat">Platform</label><select class="field" id="af-plat" name="platform">'+plat.map(p=>'<option'+((a.platform||'Android')===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div></div>'+
- '<div class="two"><div><label class="lbl" for="af-ver">Version</label><input class="field" id="af-ver" name="version" maxlength="30" value="'+esc(a.version)+'" placeholder="1.0"></div><div><label class="lbl" for="af-web">Website</label><input class="field" id="af-web" name="website_url" type="url" value="'+esc(a.website_url)+'" placeholder="https://"></div></div>'+
+ '<div><label class="lbl" for="af-ver">Version</label><input class="field" id="af-ver" name="version" maxlength="30" value="'+esc(a.version)+'" placeholder="1.0"></div>'+
+ '<fieldset class="links-box"><legend>How can people get your app?</legend><div class="hint" style="margin:0 0 12px">Add the links testers use to reach your app. You don\'t need to upload anything.</div>'+
+ '<div class="two"><div><label class="lbl" for="af-web">Website link</label><input class="field" id="af-web" name="website_url" type="url" value="'+esc(a.website_url)+'" placeholder="https://"></div><div><label class="lbl" for="af-dl">App link</label><input class="field" id="af-dl" name="download_url" type="url" value="'+esc(a.download_url)+'" placeholder="https://"></div></div>'+
+ '<div id="moreLinks">'+(Array.isArray(a.links)?a.links.map(linkRow).join(''):'')+'</div><button type="button" class="btn sm soft" data-act="addlink">'+icon('plus')+'Add another link</button><div class="hint">For this same app: a pre-registration form, Google Form, Google Drive file, store page and so on. Website shows to everyone; the other links show to testers who join.</div></fieldset>'+
  '<div><label class="lbl" for="af-desc">Full description</label><textarea class="field" id="af-desc" name="description" rows="4" maxlength="10000">'+esc(a.description)+'</textarea></div>'+
- '<div><label class="lbl" for="af-rules">What should testers check?</label><textarea class="field" id="af-rules" name="testing_rules" rows="3" required maxlength="10000" placeholder="Screens to try, devices to use, anything you want to know">'+esc(a.testing_rules)+'</textarea></div>'+
- '<div><label class="lbl" for="af-file">Upload a build</label><input class="field" id="af-file" type="file" name="build_file" accept=".apk,.aab,.zip"><div class="hint">APK, AAB or ZIP, up to 200 MB. Only you and testers you accept can download it.'+(a.build_path?' A build is already uploaded, and a new file replaces it.':'')+'</div></div>'+
- '<div><label class="lbl" for="af-dl">Or link to a build</label><input class="field" id="af-dl" name="download_url" type="url" value="'+esc(a.download_url)+'" placeholder="https://"></div>'+
- '<div><label class="lbl" for="af-icon">Icon image link</label><input class="field" id="af-icon" name="icon_url" type="url" value="'+esc(a.icon_url)+'" placeholder="https://"></div>'+
+ '<div><label class="lbl" for="af-rules">What should testers test?</label><textarea class="field" id="af-rules" name="testing_rules" rows="3" required maxlength="10000" placeholder="Screens to try, devices to use, anything you want to know">'+esc(a.testing_rules)+'</textarea></div>'+
+ '<div><label class="lbl" for="af-steps">Instructions testers need to follow (optional)</label><textarea class="field" id="af-steps" name="test_steps" rows="3" maxlength="10000" placeholder="For example: 1. Sign in with the test account. 2. Make a booking. 3. Cancel it.">'+esc(a.test_steps)+'</textarea><div class="hint">Testers see these steps before they agree to test.</div></div>'+
  '<div><label class="check"><input type="checkbox" name="testing_open" '+(a.testing_open===false?'':'checked')+'> Taking new testers</label><label class="check"><input type="checkbox" name="is_published" '+(a.is_published?'checked':'')+'> Show this app on Discover</label></div></form>';
- const w=sheet(id?'Edit app':'Add an app',body,'<button class="btn block" id="saveApp">'+(id?'Save changes':'Save app')+'</button>');
+ const w=sheet(id?'Edit app':'Add an app',body,'<div class="foot-row">'+(id&&a.owner_id===user.id?'<button class="btn danger" id="delApp">Delete</button>':'')+'<button class="btn block" id="saveApp">'+(id?'Save changes':'Save app')+'</button></div>');
+ const iconField=w.querySelector('#af-icon');iconField.oninput=()=>{w.querySelector('#iconPrev').innerHTML=appIcon({icon_url:iconField.value.trim()},true)};
+ w.querySelector('#af-iconfile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;const lab=w.querySelector('label[for="af-iconfile"]');lab.textContent='Uploading…';const url=await uploadIconFile(f);lab.textContent='Upload icon';if(url){iconField.value=url;iconField.oninput();toast('Icon added')}};
+ const del=w.querySelector('#delApp');if(del)del.onclick=async()=>{if(!confirm('Delete '+(a.name||'this app')+'? Testers will no longer see it.'))return;del.disabled=true;const {error}=await sb.from('apps').delete().eq('id',id);if(error){del.disabled=false;return toast(error.message)}w.remove();toast('App deleted');refresh()};
  w.querySelector('#saveApp').onclick=async e=>{
   const form=w.querySelector('#appForm');if(!form.reportValidity())return;
-  const fd=new FormData(form),file=fd.get('build_file'),data={};
-  ['name','short_description','category','platform','version','website_url','description','testing_rules','download_url','icon_url'].forEach(k=>data[k]=String(fd.get(k)||'').trim());
+  const fd=new FormData(form),data={};
+  ['name','short_description','category','platform','version','website_url','download_url','description','testing_rules','test_steps','icon_url'].forEach(k=>data[k]=String(fd.get(k)||'').trim());
+  data.links=[...w.querySelectorAll('.link-row')].map(r=>({label:r.querySelector('select').value,url:r.querySelector('input').value.trim()})).filter(l=>l.url);
+  const bad=[data.website_url,data.download_url,data.icon_url,...data.links.map(l=>l.url)].find(u=>u&&!okUrl(u));if(bad)return toast('Links need to start with http:// or https://');
   data.testing_open=fd.has('testing_open');data.is_published=fd.has('is_published');
-  if(file&&file.size){if(file.size>200*1024*1024)return toast('That file is over 200 MB.');if(!/\.(apk|aab|zip)$/i.test(file.name))return toast('Upload an APK, AAB or ZIP file.')}
   const btn=e.target;btn.disabled=true;btn.textContent='Saving…';
   const res=id?await sb.from('apps').update(data).eq('id',id):await sb.from('apps').insert(data);
   if(res.error){btn.disabled=false;btn.textContent=id?'Save changes':'Save app';return toast(res.error.message)}
-  const saved=id?{id}:(Array.isArray(res.data)?res.data[0]:res.data);
-  if(file&&file.size&&saved?.id){btn.textContent='Uploading build…';const up=await sb.storage.from('app-builds').upload(user.id+'/'+saved.id+'/build',file);if(up.error){w.remove();toast('App saved, but the build didn\'t upload. '+up.error.message);return refresh()}}
   w.remove();toast(id?'Changes saved':'App added');refresh();
  };
 }
 
+function adSheet(id){
+ const ad=ads.find(x=>x.id===id)||{active:true,sort:ads.length+1};
+ const body='<form class="form" id="adForm"><div><label class="lbl" for="ad-title">Title</label><input class="field" id="ad-title" name="title" maxlength="80" required value="'+esc(ad.title)+'"></div><div><label class="lbl" for="ad-body">Text</label><textarea class="field" id="ad-body" name="body" rows="2" maxlength="300">'+esc(ad.body)+'</textarea></div><div class="two"><div><label class="lbl" for="ad-link">Link</label><input class="field" id="ad-link" name="link_url" type="url" placeholder="https://" value="'+esc(ad.link_url)+'"></div><div><label class="lbl" for="ad-cta">Button label</label><input class="field" id="ad-cta" name="cta_label" maxlength="30" placeholder="Learn more" value="'+esc(ad.cta_label)+'"></div></div><div class="two"><div><label class="lbl" for="ad-img">Image link (optional)</label><input class="field" id="ad-img" name="image_url" type="url" placeholder="https://" value="'+esc(ad.image_url)+'"></div><div><label class="lbl" for="ad-sort">Order</label><input class="field" id="ad-sort" name="sort" type="number" min="0" max="999" value="'+esc(ad.sort??0)+'"></div></div><label class="check"><input type="checkbox" name="active" '+(ad.active?'checked':'')+'> Show this ad now</label></form>';
+ const w=sheet(id?'Edit ad':'New ad',body,'<div class="foot-row">'+(id?'<button class="btn danger" id="delAd">Delete</button>':'')+'<button class="btn block" id="saveAd">Save ad</button></div>');
+ w.querySelector('#saveAd').onclick=async e=>{const form=w.querySelector('#adForm');if(!form.reportValidity())return;const fd=new FormData(form),d={};['title','body','link_url','cta_label','image_url'].forEach(k=>d[k]=String(fd.get(k)||'').trim());d.sort=Number(fd.get('sort')||0);d.active=fd.has('active');e.target.disabled=true;const res=id?await sb.from('ads').update(d).eq('id',id):await sb.from('ads').insert(d);if(res.error){e.target.disabled=false;return toast(res.error.message)}w.remove();toast('Ad saved');refresh()};
+ const del=w.querySelector('#delAd');if(del)del.onclick=async()=>{if(!confirm('Delete this ad?'))return;del.disabled=true;const {error}=await sb.from('ads').delete().eq('id',id);if(error){del.disabled=false;return toast(error.message)}w.remove();toast('Ad deleted');refresh()};
+}
+
 function helpSheet(){
  sheet('How it works','<div class="form">'+
- [['🔍','Find apps','Browse Discover and open any app to see what the maker wants tested.'],['🧪','Test','Tap Request to test. You can start right away, or offer to swap tests with the maker.'],['💬','Give feedback','Go to My testing and send clear, kind feedback.'],['<img src="./instapped-icon-256.png" alt="" style="width:30px;height:30px">','Share your app','Add it in My apps, upload a build, and turn on Show this app on Discover.'],['🛡️','Stay safe','Only install builds you trust, and check permissions first. Apps here are made by community members.']].map(([e,t,d])=>'<div style="display:flex;gap:14px"><div class="app-icon" style="width:44px;height:44px;font-size:20px">'+e+'</div><div><b>'+t+'</b><div class="muted small">'+d+'</div></div></div>').join('')+'</div>');
+ [['🔍','Find apps','Browse Discover and open any app to see what the maker wants tested.'],['🧪','Test','Tap Request to test. You can start right away, or offer to swap tests with the maker.'],['💬','Give feedback','Go to My testing, open the app and send clear, kind feedback. Replies from the maker show up there too.'],['<img src="./instapped-icon-256.png" alt="" style="width:30px;height:30px">','Share your app','Add it in My apps with your website or app link, and turn on Show this app on Discover.'],['🛡️','Stay safe','Only install apps you trust, and check permissions first. Apps here are made by community members.']].map(([e,t,d])=>'<div style="display:flex;gap:14px"><div class="app-icon" style="width:44px;height:44px;font-size:20px">'+e+'</div><div><b>'+t+'</b><div class="muted small">'+d+'</div></div></div>').join('')+'</div>');
 }
 
 /* ---------- Actions ---------- */
-async function download(appId){const a=appById(appId);if(!a)return;if(!a.build_path&&okUrl(a.download_url)){window.open(a.download_url,'_blank','noopener');return}const {data,error}=await sb.storage.from('app-builds').createSignedUrl(a.build_path,300);if(error)return toast(error.message);location.href=data.signedUrl}
+async function download(appId){const a=appById(appId);if(!a||!a.build_path)return;const {data,error}=await sb.storage.from('app-builds').createSignedUrl(a.build_path,300);if(error)return toast(error.message);location.href=data.signedUrl}
 async function respond(id,accept){const {error}=await sb.rpc('respond_test_request',{p_request_id:id,p_accept:accept});if(error)return toast(error.message);toast(accept?'Accepted. You\'re both testing now.':'Request declined');refresh()}
 
 document.addEventListener('click',async e=>{
- const el=e.target.closest('[data-go],[data-act],[data-open],[data-cat],[data-mode],[data-edit],[data-fb],[data-fbview],[data-req],[data-dl],[data-accept],[data-decline],[data-hide]');if(!el)return;
+ const el=e.target.closest('[data-go],[data-act],[data-open],[data-maker],[data-cat],[data-mode],[data-edit],[data-fb],[data-fbview],[data-test],[data-req],[data-dl],[data-accept],[data-decline],[data-hide],[data-reply],[data-adedit],[data-delann],[data-msgto]');if(!el)return;
  const d=el.dataset;
+ if(d.maker){e.preventDefault();e.stopPropagation();go('maker',d.maker);return}
  if(d.mode&&!d.go){authMode=d.mode;if(route().name==='signin'||!user)authView();return}
  if(d.go){authMode=d.mode||'signin';go(d.go);return}
  if(d.open){go('app',d.open);return}
@@ -544,22 +817,45 @@ document.addEventListener('click',async e=>{
  if(d.edit){appFormSheet(d.edit);return}
  if(d.fb){feedbackSheet(d.fb);return}
  if(d.fbview){feedbackViewSheet(d.fbview);return}
+ if(d.test){testDetailSheet(d.test);return}
  if(d.req){requestSheet(d.req);return}
  if(d.dl){download(d.dl);return}
  if(d.accept){el.disabled=true;respond(d.accept,true);return}
  if(d.decline){el.disabled=true;respond(d.decline,false);return}
+ if(d.reply){const f=el.closest('.comment')?.querySelector('.replyForm');if(f){f.classList.toggle('hidden');f.querySelector('textarea')?.focus()}return}
+ if(d.adedit){adSheet(d.adedit);return}
+ if(d.msgto){const s=$('#mg-to');if(s){s.value=d.msgto;s.closest('form').scrollIntoView?.({behavior:'smooth'});$('#mg-title')?.focus()}return}
+ if(d.delann){if(!confirm('Delete this announcement for everyone?'))return;el.disabled=true;const {error}=await sb.from('announcements').delete().eq('id',d.delann);if(error){el.disabled=false;return toast(error.message)}toast('Announcement deleted');refresh();return}
  if(d.hide){if(!confirm('Hide this app from Discover? The maker can show it again later.'))return;el.disabled=true;const {error}=await sb.from('apps').update({is_published:false}).eq('id',d.hide);if(error){el.disabled=false;return toast(error.message)}toast('App hidden from Discover');refresh();return}
  switch(d.act){
   case 'close':closeSheet(el.closest('.sheet-wrap'));break;
   case 'help':helpSheet();break;
+  case 'inbox':inboxSheet();break;
+  case 'sitefb':siteFeedbackSheet();break;
   case 'newapp':appFormSheet();break;
+  case 'newad':adSheet();break;
+  case 'addlink':{const box=el.closest('form')?.querySelector('#moreLinks');if(box){if(box.children.length>=10)return toast('You can add up to 10 extra links.');box.insertAdjacentHTML('beforeend',linkRow({}));box.lastElementChild.querySelector('input').focus()}break}
+  case 'rmlink':el.closest('.link-row')?.remove();break;
+  case 'rmphoto':{el.disabled=true;const {error}=await sb.from('profiles').update({avatar_url:''}).eq('id',user.id);if(error){el.disabled=false;return toast(error.message)}toast('Photo removed');refresh();break}
   case 'pwtoggle':{const i=$('#au-pw');i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Show':'Hide';break}
   case 'signout':await sb.auth.signOut();user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out');break;
  }
 });
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-maker][role="link"]')){e.preventDefault();go('maker',e.target.dataset.maker)}});
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='pf-photo')return;const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ const lab=document.querySelector('label[for="pf-photo"]');if(lab)lab.textContent='Uploading…';
+ const url=await uploadIconFile(f);if(!url){if(lab)lab.textContent='Change photo';return}
+ const {error}=await sb.from('profiles').update({avatar_url:url}).eq('id',user.id);if(error){if(lab)lab.textContent='Change photo';return toast(error.message)}
+ toast('Photo updated');refresh();
+});
 document.addEventListener('submit',async e=>{
- if(e.target.id!=='profileForm')return;e.preventDefault();
- const d=Object.fromEntries(new FormData(e.target));const b=e.target.querySelector('button');b.disabled=true;
+ const f=e.target;
+ if(f.classList.contains('fbReplyForm')){e.preventDefault();const body=String(new FormData(f).get('body')||'').trim();if(!body)return;const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('feedback_replies').insert({feedback_id:f.dataset.fid,body});if(error){b.disabled=false;return toast(error.message)}await reloadReplies();const w=f.closest('.sheet-wrap');if(w?.reopen)reopen(w,w.reopen);toast('Reply sent');return}
+ if(f.id==='annForm'){e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('announcements').insert({title:d.title.trim(),body:d.body.trim()});b.disabled=false;if(error)return toast(error.message);toast('Announcement sent to everyone');refresh();return}
+ if(f.id==='msgForm'){e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('notifications').insert({user_id:d.user_id,title:d.title.trim(),body:d.body.trim()});b.disabled=false;if(error)return toast(error.message);f.reset();toast('Message sent');return}
+ if(f.id!=='profileForm')return;e.preventDefault();
+ const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;
  const {error}=await sb.from('profiles').update(d).eq('id',user.id);b.disabled=false;
  if(error)return toast(error.message);toast('Profile saved');refresh();
 });

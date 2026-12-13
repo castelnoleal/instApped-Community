@@ -1,6 +1,6 @@
 # instApped Community
 
-A community hub for independent app makers and testers. Features include public app discovery, creator profiles, app listings, build downloads, test-only requests, reciprocal 1:1 testing exchanges, feedback, comments, help, settings, and an admin entry point.
+A community hub for independent app makers and testers. Features include public app discovery, creator profiles, app listings with access links (website, app link, forms, Drive), profile photos and app icons, weekly highlights, an inbox for announcements, admin-managed ads, test-only requests, reciprocal 1:1 testing exchanges, feedback, comments, help, settings, and an admin entry point.
 
 ## Architecture
 
