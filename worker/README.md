@@ -68,3 +68,10 @@ Deploy the repository root to Cloudflare Pages. Set the Worker API URL in the co
 - **CORS:** `FRONTEND_ORIGINS` lists exact allowed origins, including `https://instapped.com`.
 - **CPU note:** each password hash costs about 50 ms of CPU. The Workers Free plan allows about 10 ms per request, so signup and login need the Workers Paid plan or a lighter hash setting.
 
+
+## instapped.com/community
+
+The Worker has a route for `instapped.com/community*` (see `wrangler.toml`).
+- `/community/api/*` is the API (same as `/api/*` on the workers.dev address, which still works).
+- Every other `/community/*` path is fetched from the Cloudflare Pages project set in `FRONTEND_PAGES_URL`, so the app is published by pushing to this repo as before.
+- On instapped.com the app calls its API at `/community/api`, so no other server address is used. If the Community moves to its own domain later, change the route and `FRONTEND_PAGES_URL`.

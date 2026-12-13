@@ -226,7 +226,7 @@ main{min-width:0}
 <div id="app"><div class="boot"><div class="spinner"></div></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
-const API_URL='https://instapped-community-api.nolealtohka.workers.dev';
+const API_URL=location.hostname==='instapped.com'?location.origin+'/community':'https://instapped-community-api.nolealtohka.workers.dev';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={

@@ -4,6 +4,11 @@ compatibility_date = "2026-12-12"
 workers_dev = true
 preview_urls = true
 
+# Serve the Community app and its API at instapped.com/community (app from Cloudflare Pages, API under /community/api).
+routes = [
+  { pattern = "instapped.com/community*", zone_name = "instapped.com" }
+]
+
 [vars]
 GITHUB_OWNER = "castelnoleal"
 GITHUB_DATA_REPO = "instAppedComBase"
@@ -16,6 +21,8 @@ ADMIN_EMAILS = "instapped@gmail.com"
 # Exact frontend origins allowed to call the API (comma-separated, no wildcards).
 # Preview deployments under *.instapped-community.pages.dev are also allowed by the Worker.
 FRONTEND_ORIGINS = "https://instapped.com,https://instapped-community.pages.dev"
+# Where the Community app files are published; instapped.com/community serves them from here.
+FRONTEND_PAGES_URL = "https://instapped-community.pages.dev"
 
 [[r2_buckets]]
 binding = "BUILDS"
