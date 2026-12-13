@@ -27,7 +27,21 @@ FRONTEND_ORIGINS = "https://instapped.com,https://instapped-community.pages.dev"
 FRONTEND_PAGES_URL = "https://instapped-community.pages.dev"
 # instApped build service. Apps built with instApped keep their APK there; Community stores only the build ID.
 INSTAPPED_API = "https://api.instapped.com"
+# Sign-in emails (password reset, email check) go out through Resend from this address.
+# The Resend key itself is a secret: RESEND_API_KEY, set in the Cloudflare dashboard, never in this file.
+EMAIL_FROM = "instApped Community <noreply@instapped.com>"
+# Links in those emails open the Community app here.
+PUBLIC_APP_URL = "https://instapped.com/community/"
 
 [[r2_buckets]]
 binding = "BUILDS"
 bucket_name = "instapped-community-builds"
+
+# Slows down password guessing and bot sign-ups: 10 tries a minute per key (IP or email), counted per Cloudflare location.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60

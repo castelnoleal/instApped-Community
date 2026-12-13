@@ -464,6 +464,10 @@ function readImportHash(){
  try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'='.repeat((4-b.length%4)%4));const json=decodeURIComponent(Array.from(bin,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''));const c=cleanImport(JSON.parse(json));if(c){localStorage.setItem(IMPORT_KEY,JSON.stringify(c));focus=c.focus}}catch(e){}
  history.replaceState(null,'',location.pathname+location.search+'#/import'+(focus?'/'+focus:''));
 }
+/* ---------- Links from sign-in emails ----------
+   #/reset=<code> and #/verify=<code>. The code stays in memory only and is taken out of the address bar. */
+let authLink=null;
+function readAuthHash(){const m=location.hash.match(/^#\/?(reset|verify)=([A-Za-z0-9_-]{20,100})$/);if(!m)return;authLink={kind:m[1],code:m[2]};history.replaceState(null,'',location.pathname+location.search+'#/'+m[1])}
 function pendingImport(){try{const d=JSON.parse(localStorage.getItem(IMPORT_KEY)||'null');if(d&&Array.isArray(d.apps)&&Date.now()-d.at<30*864e5)return d}catch(e){}return null}
 function sharedFrom(x){return apps.find(a=>a.owner_id===user?.id&&a.instapped_pid===x.pid)}
 
@@ -615,6 +619,7 @@ const backTo=(k,label)=>'<button class="back" data-go="'+k+'">'+icon('back')+lab
 /* ---------- Pages ---------- */
 function render(){
  let {name,id}=route();
+ if(name==='reset')return resetView();
  if(!user&&NEEDS_AUTH.includes(name)){authMode='signin';name='signin'}
  if(user&&name==='signin'){go('discover');return}
  if(name==='admin'&&!isAdmin())name='discover';
@@ -759,6 +764,9 @@ function settingsPage(){
  const ext=(href,ic,label,sub)=>'<a class="nav" href="'+href+'" target="_blank" rel="noopener">'+icon(ic)+'<span class="grow">'+label+'<small class="muted">'+sub+'</small></span></a>';
  return head('Settings','Your profile, messages and ways to reach us.')+
  '<button class="card pad profile-card" data-go="profile">'+avatar(p,'lg')+'<div class="grow"><b>'+esc(p.display_name||'Your name')+'</b><span class="muted small">'+esc(user.email||'')+'</span>'+(isAdmin()?'<span class="pill warn" style="margin-top:6px">Admin</span>':'')+'</div><span class="muted small">Edit profile ›</span></button>'+
+ '<div class="section-title">Account</div><div class="card menu">'+
+ (user.email_verified?nav('tabindex="-1" aria-disabled="true"','mail','Email<small class="muted">'+esc(user.email||'')+'</small>','<span class="pill ok dot">Confirmed</span>'):nav('data-act="resendverify"','mail','Confirm your email<small class="muted">Send a new link to '+esc(user.email||'')+'</small>','<span class="pill warn">Not confirmed</span>'))+
+ nav('data-act="chpw"','lock','Change password')+nav('data-act="signoutall"','logout','Sign out on all devices<small class="muted">Use this if you signed in on a device you no longer have</small>')+'</div>'+
  '<div class="section-title">Community</div><div class="card menu">'+nav('data-act="inbox"','mail','Inbox',u?'<span class="badge">'+u+'</span>':'')+nav('data-act="pushtoggle"','megaphone','Notifications<small class="muted">'+(pushState==='ios'?'Add Community to your Home Screen to get them':'Announcements on this device')+'</small>','<span id="pushPill" class="pill'+(pushState==='on'?' ok dot':'')+'">'+pushLabel()+'</span>')+nav('data-go="top"','trophy','This week\'s highlights')+nav('data-go="premium"','bolt','Boost your apps','<span class="pill warn">Coming soon</span>')+(isAdmin()?nav('data-go="admin"','admin','Admin dashboard'):'')+'</div>'+
  '<div class="section-title">Help and feedback</div><div class="card menu">'+nav('data-act="sitefb"','chat','Send us feedback')+nav('data-act="help"','help','How it works')+nav('data-go="privacy"','lock','Privacy policy')+'</div>'+
  '<div class="section-title">Reach us</div><div class="card menu">'+ext(CONTACT.website,'globe','Website','instapped.com')+ext(CONTACT.facebook,'link','Facebook','facebook.com/instapped')+ext('mailto:'+CONTACT.email,'mail','Email',CONTACT.email)+'</div>'+
@@ -815,7 +823,8 @@ function authView(){
  (pendingImport()?'<div class="callout import-note"><b>Your instApped apps are ready</b><span>Sign in, or create an account if you\'re new here, to share them with testers.</span></div>':'')+'<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
  '<form class="form" id="authForm" novalidate>'+(up?'<div><label class="lbl" for="au-name">Your name</label><input class="field" id="au-name" name="name" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>':'')+
  '<div><label class="lbl" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="you@example.com"></div>'+
- '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div></div>'+
+ '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div>'+(up?'<div class="hint">At least 8 characters.</div>':'')+'</div>'+
+ (up?'':'<div class="auth-alt" style="margin:-6px 0 0;text-align:right"><button type="button" data-act="forgot">Forgot password?</button></div>')+
  '<div id="authErr" class="form-error hidden" role="alert"></div><button class="btn block" id="authBtn">'+(up?'Create account':'Sign in')+'</button></form>'+
  '<div class="auth-alt">'+(up?'Already have an account? <button type="button" data-mode="signin">Sign in</button>':'New here? <button type="button" data-mode="signup">Create an account</button>')+'</div></div>'+
  '<p class="auth-alt"><a href="#/discover" style="color:var(--muted)">Browse apps without signing in</a> · <a href="#/privacy" style="color:var(--muted)">Privacy</a></p></div>';
@@ -825,11 +834,43 @@ function authView(){
   const fail=m=>{err.textContent=m;err.classList.remove('hidden')};err.classList.add('hidden');
   if(!/^\S+@\S+\.\S+$/.test(email))return fail('Enter a valid email address.');
   if(!password)return fail('Enter a password.');
+  if(up&&password.length<8)return fail('Use a password with at least 8 characters.');
   btn.disabled=true;btn.textContent=up?'Creating account…':'Signing in…';
   const r=up?await sb.auth.signUp({email,password,options:{data:{display_name:String(f.get('name')||'').trim()||undefined}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error||!r.data?.user){btn.disabled=false;btn.textContent=up?'Create account':'Sign in';return fail(r.error?.message||'Something went wrong. Please try again.')}
-  user=r.data.user;await refresh(true);toast(up?'Welcome to instApped Community':'Signed in');go(pendingImport()?'import':'discover');
+  user=r.data.user;await refresh(true);toast(up?(r.data.verify_sent?'Welcome! Check your email to confirm your address.':'Welcome to instApped Community'):'Signed in');go(pendingImport()?'import':'discover');
  };
+}
+
+function resetView(){
+ const code=authLink?.kind==='reset'?authLink.code:'';
+ $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(code?'Choose a new password':'Open your reset email')+'</h1><p>'+(code?'It needs at least 8 characters.':'This link has already been used. Open the newest reset email, or ask for a new link from the sign-in screen.')+'</p></div>'+
+ (code?'<div class="card"><form class="form" id="resetForm" novalidate><div><label class="lbl" for="rs-pw">New password</label><div class="pw"><input class="field" id="rs-pw" name="password" type="password" required autocomplete="new-password"><button type="button" data-act="pwtoggle" data-for="rs-pw">Show</button></div><div class="hint">At least 8 characters.</div></div><div id="authErr" class="form-error hidden" role="alert"></div><button class="btn block" id="resetBtn">Save new password</button></form></div>':'<div class="card pad"><button class="btn block" data-go="signin">Go to sign in</button></div>')+'</div>';
+ if(!code)return;
+ setTimeout(()=>$('#rs-pw')?.focus(),50);
+ $('#resetForm').onsubmit=async e=>{
+  e.preventDefault();const pw=$('#rs-pw').value,err=$('#authErr'),btn=$('#resetBtn');
+  const fail=m=>{err.textContent=m;err.classList.remove('hidden')};err.classList.add('hidden');
+  if(pw.length<8)return fail('Use a password with at least 8 characters.');
+  btn.disabled=true;btn.textContent='Saving…';
+  const r=await sb.auth.confirmReset(code,pw);
+  if(r.error||!r.data?.user){btn.disabled=false;btn.textContent='Save new password';return fail(r.error?.message||'Something went wrong. Please try again.')}
+  authLink=null;user=r.data.user;await refresh(true);go('discover');toast('Password changed. You\'re signed in.');
+ };
+}
+function forgotSheet(){
+ const pre=String($('#au-email')?.value||'').trim();
+ const w=sheet('Reset your password','<p class="muted" style="margin-top:0">Enter the email you signed up with. We\'ll send you a link to choose a new password.</p><form class="form" id="fgForm" novalidate><div><label class="lbl" for="fg-email">Email</label><input class="field" id="fg-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required value="'+esc(pre)+'"></div></form>','<button class="btn block" id="sendFg">Send reset link</button>');
+ const send=async()=>{const email=String(w.querySelector('#fg-email').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email))return toast('Enter a valid email address.');const b=w.querySelector('#sendFg');b.disabled=true;b.textContent='Sending…';const r=await sb.auth.resetPasswordForEmail(email);if(r.error){b.disabled=false;b.textContent='Send reset link';return toast(r.error.message)}
+  w.querySelector('.sheet-body').innerHTML='<p style="margin-top:0"><b>Check your email</b></p><p class="muted">If an account uses '+esc(email)+', a reset link is on its way. It works for 30 minutes. If you don\'t see it, look in your spam folder.</p>';w.querySelector('.sheet-foot').innerHTML='<button class="btn block" data-act="close">Done</button>'};
+ w.querySelector('#sendFg').onclick=send;w.querySelector('#fgForm').onsubmit=e=>{e.preventDefault();send()};
+ setTimeout(()=>w.querySelector('#fg-email')?.focus(),50);
+}
+function passwordSheet(){
+ const f=(id,label,ac)=>'<div><label class="lbl" for="'+id+'">'+label+'</label><div class="pw"><input class="field" id="'+id+'" type="password" autocomplete="'+ac+'" required><button type="button" data-act="pwtoggle" data-for="'+id+'">Show</button></div></div>';
+ const w=sheet('Change password','<form class="form" id="cpForm" novalidate>'+f('cp-old','Current password','current-password')+f('cp-new','New password','new-password')+'<div class="hint">At least 8 characters. You stay signed in here, and your other devices are signed out.</div></form>','<button class="btn block" id="saveCp">Save new password</button>');
+ const save=async()=>{const o=w.querySelector('#cp-old').value,n=w.querySelector('#cp-new').value;if(!o)return toast('Enter your current password.');if(n.length<8)return toast('Use a new password with at least 8 characters.');const b=w.querySelector('#saveCp');b.disabled=true;b.textContent='Saving…';const r=await sb.auth.changePassword(o,n);if(r.error){b.disabled=false;b.textContent='Save new password';return toast(r.error.message)}w.remove();toast('Password changed')};
+ w.querySelector('#saveCp').onclick=save;w.querySelector('#cpForm').onsubmit=e=>{e.preventDefault();save()};
 }
 
 /* ---------- Sheets ---------- */
@@ -1055,7 +1096,11 @@ document.addEventListener('click',async e=>{
   case 'addlink':{const box=el.closest('form')?.querySelector('#moreLinks');if(box){if(box.children.length>=10)return toast('You can add up to 10 extra links.');box.insertAdjacentHTML('beforeend',linkRow({}));box.lastElementChild.querySelector('input').focus()}break}
   case 'rmlink':el.closest('.link-row')?.remove();break;
   case 'rmphoto':{el.disabled=true;const {error}=await sb.from('profiles').update({avatar_url:''}).eq('id',user.id);if(error){el.disabled=false;return toast(error.message)}toast('Photo removed');refresh();break}
-  case 'pwtoggle':{const i=$('#au-pw');i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Show':'Hide';break}
+  case 'forgot':forgotSheet();break;
+  case 'chpw':passwordSheet();break;
+  case 'resendverify':{el.disabled=true;const r=await sb.auth.resendVerify();el.disabled=false;if(r.error)return toast(r.error.message);if(r.data?.already){user.email_verified=true;render();return toast('Your email is already confirmed')}toast('Link sent to '+user.email+'. It works for 24 hours.');break}
+  case 'signoutall':{if(!confirm('Sign out on every device, including this one?'))return;const r=await sb.auth.signOutEverywhere();if(r.error)return toast(r.error.message);user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out on all devices');break}
+  case 'pwtoggle':{const i=$('#'+(d.for||'au-pw'));i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Show':'Hide';break}
   case 'signout':await sb.auth.signOut();user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out');break;
  }
 });
@@ -1082,13 +1127,14 @@ document.addEventListener('submit',async e=>{
 function errorView(msg){$('#app').innerHTML='<div class="boot"><img class="logo" style="width:64px;height:64px" src="./instapped-icon-256.png" alt="instApped"><div><b style="font-size:18px">We couldn\'t load the community</b><p class="muted" style="margin:6px 0 16px">'+esc(msg)+'</p><button class="btn" onclick="location.reload()">Try again</button></div></div>'}
 async function boot(){
  if(!window.Community?.createClient)return errorView('Please check your internet connection and try again.');
- readImportHash();
+ readImportHash();readAuthHash();
  sb=window.Community.createClient(API_URL);
  try{localStorage.removeItem('ic_url');localStorage.removeItem('ic_key')}catch{}
  const s=await sb.auth.getSession();
  if(s.error&&s.error.network)return errorView(s.error.message);
  user=s.data?.session?.user||null;
  try{await loadAll()}catch(e){return errorView(e.message)}
+ if(authLink?.kind==='verify'){const c=authLink.code;authLink=null;const r=await sb.auth.verifyEmail(c);if(user&&!r.error)user.email_verified=true;history.replaceState(null,'',location.pathname+location.search+(user?'#/settings':'#/discover'));render();readPushState();toast(r.error?r.error.message:'Your email is confirmed. Thanks!');return}
  render();readPushState();
 }
 boot();
