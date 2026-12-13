@@ -1,0 +1,13 @@
+{
+  "name": "instApped Community",
+  "short_name": "Community",
+  "description": "Discover apps from independent makers, test them, and get honest feedback on your own.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f3f6",
+  "theme_color": "#101a2e",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

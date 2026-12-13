@@ -30,7 +30,7 @@ The private database repository is [castelnoleal/instAppedComBase](https://githu
 
 ## Deployment
 
-Follow [worker/README.md](worker/README.md) carefully. The private GitHub data repository must be created before the API can read/write records. Set the Worker API URL in the frontend's first-run connection screen.
+Follow [worker/README.md](worker/README.md) carefully. The private GitHub data repository must be created before the API can read/write records. The frontend has the API address set in `API_URL` near the top of the script in `index.html`; change it there if the API moves. The app works from any folder (for example instapped.com/community/) because all its links are relative.
 
 ## Important limitations before public launch
 
