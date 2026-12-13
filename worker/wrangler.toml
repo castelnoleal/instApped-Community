@@ -1,6 +1,8 @@
 name = "instapped-community-api"
 main = "src/index.js"
 compatibility_date = "2026-12-12"
+# Lets this Worker reach the instApped build service (api.instapped.com, same zone) for shared builds.
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
 preview_urls = true
 
@@ -23,6 +25,8 @@ ADMIN_EMAILS = "instapped@gmail.com"
 FRONTEND_ORIGINS = "https://instapped.com,https://instapped-community.pages.dev"
 # Where the Community app files are published; instapped.com/community serves them from here.
 FRONTEND_PAGES_URL = "https://instapped-community.pages.dev"
+# instApped build service. Apps built with instApped keep their APK there; Community stores only the build ID.
+INSTAPPED_API = "https://api.instapped.com"
 
 [[r2_buckets]]
 binding = "BUILDS"

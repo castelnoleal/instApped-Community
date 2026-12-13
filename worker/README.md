@@ -84,3 +84,12 @@ The Worker has a route for `instapped.com/community*` (see `wrangler.toml`).
 - **Admin:** can read every row, message one member through `notifications`, and download any build.
 - **Weekly highlights:** `GET /api/stats/weekly` returns top testers, most tested apps and top creators for the last 7 days (names, icons and counts only), cached for 10 minutes.
 - **Read cache:** records are cached in the Worker by git blob sha, so unchanged files aren't fetched from GitHub again. A changed file has a new sha and is always read fresh.
+
+## Apps built with instApped (December 2026)
+
+- instApped (create.instapped.com and the Android app) has **Share on Community** in Projects and on the build-ready screen. It opens `instapped.com/community/#/import=<data>` with the device's projects: name, version, website, a small icon and the newest build ID. The data sits in the address fragment, so it never reaches a server, and the app clears it from the address straight away.
+- After signing in (or signing up), the member sees **Your instApped apps** and picks what to share. Sharing saves a normal listing plus `instapped_build_id` and `instapped_pid`.
+- The Worker checks every build ID with the instApped build service (`INSTAPPED_API`, `GET /build/<id>` must say success) before saving it. Only the build ID is stored; the APK stays with the build service, so Community storage does not grow with builds.
+- Accepted testers, the maker and admins download through `storage/signed-url` and `storage/download`, which stream `GET /download/<id>/apk` from the build service. Other members and guests only see `has_instapped_build`, never the build ID.
+- When the maker rebuilds in instApped, the old build is replaced there. Testers asking for it get a clear "ask the maker to share their newest build" message; the maker taps Share on Community again and then **Share newest build**.
+- `compatibility_flags = ["global_fetch_strictly_public"]` lets this Worker reach `api.instapped.com`, which is on the same zone.

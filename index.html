@@ -323,6 +323,7 @@ img.avatar{object-fit:cover;padding:0;background:var(--surface-2)}
 .legal p{margin:0;color:var(--text)}
 @media (max-width:900px){.hl{grid-template-columns:1fr;gap:8px}.hl-card{flex-direction:row;align-items:center;flex-wrap:wrap}.perks{grid-template-columns:1fr}}
 @media (max-width:560px){.link-row{grid-template-columns:1fr auto}.link-row select{grid-column:1/-1}.maker-head,.photo-row{align-items:flex-start}}
+.import-note{margin:0 0 14px}.focus-row{background:color-mix(in srgb,var(--gold,#e0b050) 10%,transparent);border-radius:12px}.logo-sm{width:36px;height:36px;border-radius:9px;flex:none}
 </style>
 </head>
 <body>
@@ -378,7 +379,27 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden
 function route(){const h=location.hash.replace(/^#\/?/,'');const [name,id]=h.split('/');return {name:name||'discover',id:id||''}}
 function go(name,id){const h='#/'+name+(id?'/'+id:'');if(location.hash===h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>render());
-const NEEDS_AUTH=['testing','myapps','requests','settings','profile','admin'];
+const NEEDS_AUTH=['testing','myapps','requests','settings','profile','admin','import'];
+
+/* ---------- Apps from instApped ----------
+   instApped (create.instapped.com and the Android app) opens #/import=<data> with the apps built on that device.
+   The list stays in this browser only; sharing one saves a normal listing plus its instApped build ID. */
+const IMPORT_KEY='ic_instapped_apps';
+const BUILD_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const cut=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+function cleanImport(d){
+ if(!d||d.v!==1||!Array.isArray(d.apps))return null;
+ const list=d.apps.slice(0,50).map(a=>({pid:/^[A-Za-z0-9_-]{1,40}$/.test(String(a?.pid||''))?a.pid:'',name:cut(a?.name,80),pkg:cut(a?.pkg,150),version:cut(a?.version,30),build:BUILD_RE.test(String(a?.build||''))?String(a.build).toLowerCase():'',url:okUrl(a?.url)?cut(a.url,1000):'',icon:/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(a?.icon||''))&&a.icon.length<300000?a.icon:'',short:cut(a?.short,180),desc:cut(a?.desc,4000)})).filter(a=>a.pid&&a.name);
+ return list.length?{apps:list,focus:list.some(a=>a.pid===d.focus)?d.focus:'',at:Date.now()}:null;
+}
+function readImportHash(){
+ const m=location.hash.match(/^#\/?import=([A-Za-z0-9_-]+)/);if(!m)return;
+ let focus='';
+ try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'='.repeat((4-b.length%4)%4));const json=decodeURIComponent(Array.from(bin,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''));const c=cleanImport(JSON.parse(json));if(c){localStorage.setItem(IMPORT_KEY,JSON.stringify(c));focus=c.focus}}catch(e){}
+ history.replaceState(null,'',location.pathname+location.search+'#/import'+(focus?'/'+focus:''));
+}
+function pendingImport(){try{const d=JSON.parse(localStorage.getItem(IMPORT_KEY)||'null');if(d&&Array.isArray(d.apps)&&Date.now()-d.at<30*864e5)return d}catch(e){}return null}
+function sharedFrom(x){return apps.find(a=>a.owner_id===user?.id&&a.instapped_pid===x.pid)}
 
 /* ---------- Data ---------- */
 async function loadAll(){
@@ -439,13 +460,14 @@ function render(){
  if(name==='app'&&sheetOpen&&sheetOpen.dataset.id===id)return;
  document.querySelectorAll('.sheet-wrap').forEach(w=>w.remove());document.body.style.overflow='';
  if(name==='signin')return authView();
- const pages={discover,testing:testingPage,myapps:myAppsPage,requests:requestsPage,settings:settingsPage,profile:profilePage,admin:adminPage,maker:()=>makerPage(id),top:topPage,privacy:privacyPage,premium:premiumPage};
+ const pages={import:importPage,discover,testing:testingPage,myapps:myAppsPage,requests:requestsPage,settings:settingsPage,profile:profilePage,admin:adminPage,maker:()=>makerPage(id),top:topPage,privacy:privacyPage,premium:premiumPage};
  const prevScroll=window.scrollY,stay=name==='app'||(render.last==='app'&&name==='discover');
  frame((pages[name]||discover)());
  if(name==='discover'||name==='app'){drawAppGrid();drawWeekly()}
  if(name==='top')drawTop();
  if(name==='maker')drawMaker(id);
  if(name==='app'&&id)openApp(id);
+ if(name==='import'&&id){const x=pendingImport()?.apps.find(a=>a.pid===id);history.replaceState(null,'',location.pathname+location.search+'#/import');if(x&&!sharedFrom(x))appFormSheet(null,x)}
  window.scrollTo(0,stay?prevScroll:0);render.last=name;
 }
 
@@ -526,14 +548,33 @@ function testingPage(){
  (pending.length?'<div class="section-title">Waiting for the maker</div><div class="card">'+pending.map(r=>{const a=appById(r.target_app_id);return '<div class="row"><div class="grow"><b>'+esc(a?.name||'App')+'</b><span class="muted small">Swap request sent '+fmtDate(r.created_at)+'</span></div><span class="pill warn">Pending</span></div>'}).join('')+'</div>':'');
 }
 
+function importPage(){
+ const d=pendingImport();
+ if(!d)return head('Share from instApped','Bring the apps you built with instApped to the community.')+'<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>No instApped apps here yet</b>Open instApped, go to Projects and tap Share on Community. Your apps will show up here, ready to share.<br><br><a class="btn" href="https://create.instapped.com/" target="_blank" rel="noopener">Open instApped</a></div>';
+ const row=x=>{const on=sharedFrom(x);const ic=x.icon?'<img class="app-icon" src="'+esc(x.icon)+'" alt="">':'<div class="app-icon">📱</div>';
+  let acts;
+  if(on)acts=(x.build&&on.instapped_build_id!==x.build?'<button class="btn sm" data-upbuild="'+esc(x.pid)+'">Share newest build</button>':'<span class="pill ok dot">Shared</span>')+'<button class="btn sm line" data-open="'+esc(on.id)+'">Open</button>';
+  else acts='<button class="btn sm" data-share="'+esc(x.pid)+'">Share</button>';
+  return '<div class="row'+(d.focus===x.pid?' focus-row':'')+'">'+ic+'<div class="grow"><b>'+esc(x.name)+'</b><span class="muted small">'+(x.version?'v'+esc(x.version)+' · ':'')+(x.build?'Testers who join can download it':'No build yet. You can share its links')+'</span></div><div class="acts">'+acts+'</div></div>'};
+ return head('Your instApped apps','Apps you built with instApped on your device. Share one and testers who join can download it right here.')+
+ '<div class="card">'+d.apps.map(row).join('')+'</div>'+
+ '<p class="hint">Rebuilt an app in instApped? Tap Share on Community there again, then Share newest build here. Only your newest build is kept for testers.</p>'+
+ '<button class="btn sm soft" data-act="clearimport">Clear this list</button>';
+}
+async function updateBuild(pid){const x=pendingImport()?.apps.find(a=>a.pid===pid),on=x&&sharedFrom(x);if(!on||!x.build)return;const {error}=await sb.from('apps').update({instapped_build_id:x.build,...(x.version?{version:x.version}:{})}).eq('id',on.id);if(error)return toast(error.message);toast('Newest build shared');refresh()}
+function dataUrlFile(u){const m=String(u).match(/^data:(image\/(png|jpeg|webp));base64,(.+)$/);if(!m)return null;const bin=atob(m[3]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],'icon.'+(m[2]==='jpeg'?'jpg':m[2]),{type:m[1]})}
+
 function myAppsPage(){
  const list=apps.filter(a=>a.owner_id===user.id);
  const received=allFeedback.filter(f=>f.creator_id===user.id);
  const testers=id=>allRequests.filter(r=>r.target_app_id===id&&r.status==='accepted').length;
+ const imp=pendingImport(),waiting=imp?imp.apps.filter(x=>!sharedFrom(x)||(x.build&&sharedFrom(x).instapped_build_id!==x.build)).length:0;
  return head('My apps','Your listings, testers and the feedback they sent.','<button class="btn" data-act="newapp">'+icon('plus')+'Add app</button>')+
+ (waiting?'<button class="card pad boost-cta" data-go="import"><img class="logo-sm" src="./instapped-icon-96.png" alt=""><div class="grow"><b>'+plural(waiting,'app')+' from instApped ready to share</b><span class="muted small">Testers who join can download them here.</span></div></button>':'')+
  (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+plural(t,'tester')+' · '+fb+' feedback</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>'+
  '<button class="card pad boost-cta" data-go="premium">'+icon('bolt')+'<div class="grow"><b>Boost your apps</b><span class="muted small">Get to the top of Discover and into featured spots. Coming soon.</span></div><span class="pill warn">Soon</span></button>':
- '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>');
+ '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>')+
+ '<p class="hint">Built your app with instApped? In instApped, open Projects and tap Share on Community. Testers can then download it here.</p>';
 }
 
 function requestsPage(){
@@ -606,7 +647,7 @@ function adminPage(){
 function authView(){
  const up=authMode==='signup';
  $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(up?'Join instApped Community':'Welcome back')+'</h1><p>'+(up?'Test apps, share yours, and get real feedback.':'Sign in to keep testing and sharing apps.')+'</p></div>'+
- '<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
+ (pendingImport()?'<div class="callout import-note"><b>Your instApped apps are ready</b><span>Sign in, or create an account if you\'re new here, to share them with testers.</span></div>':'')+'<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
  '<form class="form" id="authForm" novalidate>'+(up?'<div><label class="lbl" for="au-name">Your name</label><input class="field" id="au-name" name="name" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>':'')+
  '<div><label class="lbl" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="you@example.com"></div>'+
  '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div></div>'+
@@ -622,7 +663,7 @@ function authView(){
   btn.disabled=true;btn.textContent=up?'Creating account…':'Signing in…';
   const r=up?await sb.auth.signUp({email,password,options:{data:{display_name:String(f.get('name')||'').trim()||undefined}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error||!r.data?.user){btn.disabled=false;btn.textContent=up?'Create account':'Sign in';return fail(r.error?.message||'Something went wrong. Please try again.')}
-  user=r.data.user;await refresh(true);toast(up?'Welcome to instApped Community':'Signed in');go('discover');
+  user=r.data.user;await refresh(true);toast(up?'Welcome to instApped Community':'Signed in');go(pendingImport()?'import':'discover');
  };
 }
 
@@ -641,7 +682,7 @@ function canGet(a){const req=user&&allRequests.find(r=>r.target_app_id===a.id&&r
 function accessLinks(a,full){
  const out=[];const btn=(url,label,ic)=>'<a class="btn sm line" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+icon(ic)+esc(label)+'</a>';
  if(okUrl(a.website_url))out.push(btn(a.website_url,'Website','globe'));
- if(full){if(okUrl(a.download_url))out.push(btn(a.download_url,'App link','download'));(Array.isArray(a.links)?a.links:[]).forEach(l=>{if(okUrl(l.url))out.push(btn(l.url,l.label||'Link','link'))});if(a.build_path)out.push('<button class="btn sm line" data-dl="'+esc(a.id)+'">'+icon('download')+'Get build</button>')}
+ if(full){if(okUrl(a.download_url))out.push(btn(a.download_url,'App link','download'));(Array.isArray(a.links)?a.links:[]).forEach(l=>{if(okUrl(l.url))out.push(btn(l.url,l.label||'Link','link'))});if(a.build_path||a.has_instapped_build)out.push('<button class="btn sm line" data-dl="'+esc(a.id)+'">'+icon('download')+(a.has_instapped_build?'Download app':'Get build')+'</button>')}
  return out;
 }
 function steps(a){return '<div class="callout"><b>What the maker wants tested</b><span class="prewrap">'+esc(a.testing_rules||'Use the app as you normally would and share what you notice.')+'</span></div>'+(a.test_steps?'<div class="callout steps-callout"><b>Instructions to follow</b><span class="prewrap">'+esc(a.test_steps)+'</span></div>':'')}
@@ -659,9 +700,9 @@ function openApp(id){
  else if(req)action='<button class="btn block soft" disabled>Swap request pending</button>';
  else if(a.testing_open)action='<button class="btn block" data-req="'+esc(a.id)+'">Request to test</button>';
  else action='<button class="btn block soft" disabled>Not taking testers right now</button>';
- const links=accessLinks(a,full);const hiddenCount=(okUrl(a.download_url)?1:0)+(Array.isArray(a.links)?a.links.length:0);
+ const links=accessLinks(a,full);const hiddenCount=(okUrl(a.download_url)?1:0)+(Array.isArray(a.links)?a.links.length:0)+(a.has_instapped_build?1:0);
  const more=apps.filter(x=>x.owner_id===a.owner_id&&x.id!==a.id&&x.is_published);
- const body='<div class="app-top">'+appIcon(a,true)+'<div style="min-width:0"><h2 style="margin:0;font-size:22px;letter-spacing:-.02em">'+esc(a.name)+'</h2>'+makerLine(a)+'<div class="detail-meta"><span class="pill">'+esc(a.platform||'App')+'</span>'+(a.category?'<span class="pill">'+esc(a.category)+'</span>':'')+(a.version?'<span class="pill">v'+esc(a.version)+'</span>':'')+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'')+(isAdmin()&&!a.is_published?'<span class="pill">Not on Discover</span>':'')+'</div></div></div>'+
+ const body='<div class="app-top">'+appIcon(a,true)+'<div style="min-width:0"><h2 style="margin:0;font-size:22px;letter-spacing:-.02em">'+esc(a.name)+'</h2>'+makerLine(a)+'<div class="detail-meta"><span class="pill">'+esc(a.platform||'App')+'</span>'+(a.category?'<span class="pill">'+esc(a.category)+'</span>':'')+(a.version?'<span class="pill">v'+esc(a.version)+'</span>':'')+(a.testing_open?'<span class="pill ok dot">Testers wanted</span>':'')+(a.has_instapped_build?'<span class="pill">Built with instApped</span>':'')+(isAdmin()&&!a.is_published?'<span class="pill">Not on Discover</span>':'')+'</div></div></div>'+
  (links.length?'<div class="link-btns">'+links.join('')+'</div>':'')+
  (!full&&hiddenCount?'<p class="hint">'+(hiddenCount===1?'The app link opens':'The app links open')+' for testers. Request to test to get '+(hiddenCount===1?'it':'them')+'.</p>':'')+
  '<p class="prewrap" style="margin:18px 0">'+esc(a.description||a.short_description||'')+'</p>'+steps(a)+
@@ -755,12 +796,12 @@ async function shrink(file){try{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||
 async function uploadIconFile(file){if(!file||!file.size)return null;if(file.size>2*1024*1024){toast('Icons must be 2 MB or less.');return null}if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){toast('Use a PNG, JPG, WebP or GIF image.');return null}const {data,error}=await sb.uploadIcon(await shrink(file));if(error){toast(error.message);return null}return data?.url||null}
 
 function linkRow(l){const label=l?.label||'';const opts=LINK_TYPES.includes(label)||!label?LINK_TYPES:[label,...LINK_TYPES];return '<div class="link-row"><select class="field" aria-label="Link type">'+opts.map(x=>'<option'+(x===(label||'Pre-registration form')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><input class="field" type="url" placeholder="https://" value="'+esc(l?.url)+'" aria-label="Link address"><button type="button" class="btn icon soft" data-act="rmlink" aria-label="Remove this link">'+icon('close')+'</button></div>'}
-function appFormSheet(id){
- const a=appById(id)||{testing_open:true};
+function appFormSheet(id,from){
+ const a=appById(id)||(from?{testing_open:true,is_published:true,name:from.name,version:from.version,short_description:from.short,description:from.desc,website_url:from.url,platform:'Android'}:{testing_open:true});
  const plat=['Android','Web','iOS','Windows','Other'];
  const body='<form class="form" id="appForm">'+
  '<div class="icon-pick"><div id="iconPrev">'+appIcon(a,true)+'</div><div class="grow"><label class="lbl" for="af-icon">App icon</label><div class="photo-acts"><label class="btn sm line" for="af-iconfile">Upload icon</label><input class="hidden-file" id="af-iconfile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><input class="field" id="af-icon" name="icon_url" type="url" value="'+esc(a.icon_url)+'" placeholder="Or paste an icon link (https://)"><div class="hint">PNG, JPG, WebP or GIF, 2 MB or less.</div></div></div>'+
- '<div><label class="lbl" for="af-name">App name</label><input class="field" id="af-name" name="name" required maxlength="80" value="'+esc(a.name)+'"></div>'+
+ (from?.build?'<div class="callout steps-callout"><b>Built with instApped</b><span>Testers who join can download this build here. Only your newest shared build is kept.</span></div>':(a.has_instapped_build?'<div class="callout steps-callout"><b>Built with instApped</b><span>Testers who join can download your build. To share a newer one, tap Share on Community in instApped.</span><label class="check" style="margin-top:8px"><input type="checkbox" id="af-keepbuild" checked> Keep the build for testers</label></div>':''))+'<div><label class="lbl" for="af-name">App name</label><input class="field" id="af-name" name="name" required maxlength="80" value="'+esc(a.name)+'"></div>'+
  '<div><label class="lbl" for="af-short">One-line description</label><input class="field" id="af-short" name="short_description" required maxlength="180" value="'+esc(a.short_description)+'" placeholder="What does it do, in a sentence?"></div>'+
  '<div class="two"><div><label class="lbl" for="af-cat">Category</label><input class="field" id="af-cat" name="category" maxlength="40" value="'+esc(a.category)+'" placeholder="e.g. Productivity"></div><div><label class="lbl" for="af-plat">Platform</label><select class="field" id="af-plat" name="platform">'+plat.map(p=>'<option'+((a.platform||'Android')===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div></div>'+
  '<div><label class="lbl" for="af-ver">Version</label><input class="field" id="af-ver" name="version" maxlength="30" value="'+esc(a.version)+'" placeholder="1.0"></div>'+
@@ -773,7 +814,9 @@ function appFormSheet(id){
  '<div><label class="check"><input type="checkbox" name="testing_open" '+(a.testing_open===false?'':'checked')+'> Taking new testers</label><label class="check"><input type="checkbox" name="is_published" '+(a.is_published?'checked':'')+'> Show this app on Discover</label></div></form>';
  const w=sheet(id?'Edit app':'Add an app',body,'<div class="foot-row">'+(id&&a.owner_id===user.id?'<button class="btn danger" id="delApp">Delete</button>':'')+'<button class="btn block" id="saveApp">'+(id?'Save changes':'Save app')+'</button></div>');
  const iconField=w.querySelector('#af-icon');iconField.oninput=()=>{w.querySelector('#iconPrev').innerHTML=appIcon({icon_url:iconField.value.trim()},true)};
- w.querySelector('#af-iconfile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;const lab=w.querySelector('label[for="af-iconfile"]');lab.textContent='Uploading…';const url=await uploadIconFile(f);lab.textContent='Upload icon';if(url){iconField.value=url;iconField.oninput();toast('Icon added')}};
+ let fromIcon=from?.icon&&!a.icon_url?from.icon:'';if(fromIcon)w.querySelector('#iconPrev').innerHTML='<img class="app-icon lg" src="'+esc(fromIcon)+'" alt="">';
+ iconField.addEventListener('input',()=>{fromIcon=''});
+ w.querySelector('#af-iconfile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;fromIcon='';const lab=w.querySelector('label[for="af-iconfile"]');lab.textContent='Uploading…';const url=await uploadIconFile(f);lab.textContent='Upload icon';if(url){iconField.value=url;iconField.oninput();toast('Icon added')}};
  const del=w.querySelector('#delApp');if(del)del.onclick=async()=>{if(!confirm('Delete '+(a.name||'this app')+'? Testers will no longer see it.'))return;del.disabled=true;const {error}=await sb.from('apps').delete().eq('id',id);if(error){del.disabled=false;return toast(error.message)}w.remove();toast('App deleted');refresh()};
  w.querySelector('#saveApp').onclick=async e=>{
   const form=w.querySelector('#appForm');if(!form.reportValidity())return;
@@ -782,7 +825,10 @@ function appFormSheet(id){
   data.links=[...w.querySelectorAll('.link-row')].map(r=>({label:r.querySelector('select').value,url:r.querySelector('input').value.trim()})).filter(l=>l.url);
   const bad=[data.website_url,data.download_url,data.icon_url,...data.links.map(l=>l.url)].find(u=>u&&!okUrl(u));if(bad)return toast('Links need to start with http:// or https://');
   data.testing_open=fd.has('testing_open');data.is_published=fd.has('is_published');
+  if(from){data.instapped_pid=from.pid;if(from.build)data.instapped_build_id=from.build}
+  if(id&&a.has_instapped_build&&w.querySelector('#af-keepbuild')&&!w.querySelector('#af-keepbuild').checked)data.instapped_build_id='';
   const btn=e.target;btn.disabled=true;btn.textContent='Saving…';
+  if(fromIcon&&!data.icon_url){const f=dataUrlFile(fromIcon);const url=f?await uploadIconFile(f):null;if(url)data.icon_url=url}
   const res=id?await sb.from('apps').update(data).eq('id',id):await sb.from('apps').insert(data);
   if(res.error){btn.disabled=false;btn.textContent=id?'Save changes':'Save app';return toast(res.error.message)}
   w.remove();toast(id?'Changes saved':'App added');refresh();
@@ -803,11 +849,11 @@ function helpSheet(){
 }
 
 /* ---------- Actions ---------- */
-async function download(appId){const a=appById(appId);if(!a||!a.build_path)return;const {data,error}=await sb.storage.from('app-builds').createSignedUrl(a.build_path,300);if(error)return toast(error.message);location.href=data.signedUrl}
+async function download(appId){const a=appById(appId);if(!a||!(a.build_path||a.has_instapped_build))return;const {data,error}=await sb.storage.from('app-builds').createSignedUrl('apps/'+a.id,300);if(error)return toast(error.message);location.href=data.signedUrl}
 async function respond(id,accept){const {error}=await sb.rpc('respond_test_request',{p_request_id:id,p_accept:accept});if(error)return toast(error.message);toast(accept?'Accepted. You\'re both testing now.':'Request declined');refresh()}
 
 document.addEventListener('click',async e=>{
- const el=e.target.closest('[data-go],[data-act],[data-open],[data-maker],[data-cat],[data-mode],[data-edit],[data-fb],[data-fbview],[data-test],[data-req],[data-dl],[data-accept],[data-decline],[data-hide],[data-reply],[data-adedit],[data-delann],[data-msgto]');if(!el)return;
+ const el=e.target.closest('[data-go],[data-act],[data-open],[data-maker],[data-cat],[data-mode],[data-edit],[data-fb],[data-fbview],[data-test],[data-req],[data-dl],[data-accept],[data-decline],[data-hide],[data-reply],[data-adedit],[data-delann],[data-msgto],[data-share],[data-upbuild]');if(!el)return;
  const d=el.dataset;
  if(d.maker){e.preventDefault();e.stopPropagation();go('maker',d.maker);return}
  if(d.mode&&!d.go){authMode=d.mode;if(route().name==='signin'||!user)authView();return}
@@ -824,6 +870,8 @@ document.addEventListener('click',async e=>{
  if(d.decline){el.disabled=true;respond(d.decline,false);return}
  if(d.reply){const f=el.closest('.comment')?.querySelector('.replyForm');if(f){f.classList.toggle('hidden');f.querySelector('textarea')?.focus()}return}
  if(d.adedit){adSheet(d.adedit);return}
+ if(d.share){const x=pendingImport()?.apps.find(a=>a.pid===d.share);if(x)appFormSheet(null,x);return}
+ if(d.upbuild){el.disabled=true;await updateBuild(d.upbuild);return}
  if(d.msgto){const s=$('#mg-to');if(s){s.value=d.msgto;s.closest('form').scrollIntoView?.({behavior:'smooth'});$('#mg-title')?.focus()}return}
  if(d.delann){if(!confirm('Delete this announcement for everyone?'))return;el.disabled=true;const {error}=await sb.from('announcements').delete().eq('id',d.delann);if(error){el.disabled=false;return toast(error.message)}toast('Announcement deleted');refresh();return}
  if(d.hide){if(!confirm('Hide this app from Discover? The maker can show it again later.'))return;el.disabled=true;const {error}=await sb.from('apps').update({is_published:false}).eq('id',d.hide);if(error){el.disabled=false;return toast(error.message)}toast('App hidden from Discover');refresh();return}
@@ -833,6 +881,7 @@ document.addEventListener('click',async e=>{
   case 'inbox':inboxSheet();break;
   case 'sitefb':siteFeedbackSheet();break;
   case 'newapp':appFormSheet();break;
+  case 'clearimport':if(!confirm('Clear the list of instApped apps from this browser? Apps you already shared stay on Community.'))return;try{localStorage.removeItem(IMPORT_KEY)}catch(e){}go('myapps');break;
   case 'newad':adSheet();break;
   case 'addlink':{const box=el.closest('form')?.querySelector('#moreLinks');if(box){if(box.children.length>=10)return toast('You can add up to 10 extra links.');box.insertAdjacentHTML('beforeend',linkRow({}));box.lastElementChild.querySelector('input').focus()}break}
   case 'rmlink':el.closest('.link-row')?.remove();break;
@@ -864,6 +913,7 @@ document.addEventListener('submit',async e=>{
 function errorView(msg){$('#app').innerHTML='<div class="boot"><img class="logo" style="width:64px;height:64px" src="./instapped-icon-256.png" alt="instApped"><div><b style="font-size:18px">We couldn\'t load the community</b><p class="muted" style="margin:6px 0 16px">'+esc(msg)+'</p><button class="btn" onclick="location.reload()">Try again</button></div></div>'}
 async function boot(){
  if(!window.Community?.createClient)return errorView('Please check your internet connection and try again.');
+ readImportHash();
  sb=window.Community.createClient(API_URL);
  try{localStorage.removeItem('ic_url');localStorage.removeItem('ic_key')}catch{}
  const s=await sb.auth.getSession();
