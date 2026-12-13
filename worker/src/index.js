@@ -74,6 +74,46 @@ async function weeklyStats(env){const since=Date.now()-7*864e5,recent=x=>Date.pa
 function matches(row,filters){return filters.every(([k,op,v])=>op==="eq"?String(row[k])===v:op==="neq"?String(row[k])!==v:op==="is"?String(row[k])===v:true)}
 const ENRICH_KEY={apps:"owner_id",app_comments:"author_id",feedback:"author_id",feedback_replies:"author_id",site_feedback:"user_id"};
 async function enrich(env,table,rows,select){const key=ENRICH_KEY[table];if(!key||!rows.length)return rows;const ids=[...new Set(rows.map(x=>x[key]).filter(Boolean))];const profiles=await Promise.all(ids.map(x=>readRecord(env,"profiles",x)));return rows.map(x=>{const p=profiles.find(p=>p?.id===x[key]);return {...x,profiles:p?{id:p.id,display_name:p.display_name,username:p.username,avatar_url:p.avatar_url||""}:{}}})}
+/* ---------- Push notifications for announcements ----------
+   Web Push with VAPID and no message body: the service worker fetches the newest announcement itself,
+   so nothing needs encrypting per device. The VAPID key pair is made by this Worker the first time it is
+   needed and kept encrypted (DATA_ENCRYPTION_KEY) in the private R2 bucket, so no extra secret is needed.
+   Each device's push address is kept encrypted in R2 under push/subs/. */
+const PUSH_HOSTS=[/^fcm\.googleapis\.com$/,/^android\.googleapis\.com$/,/^updates\.push\.services\.mozilla\.com$/,/^push\.services\.mozilla\.com$/,/^web\.push\.apple\.com$/,/(^|\.)push\.apple\.com$/,/\.notify\.windows\.com$/,/^wns2-[a-z0-9-]+\.notify\.windows\.com$/];
+const PUSH_BATCH=40;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function pushEndpointOk(e){try{const u=new URL(String(e||""));return u.protocol==="https:"&&!u.port&&String(e).length<=1000&&PUSH_HOSTS.some(r=>r.test(u.hostname))}catch{return false}}
+async function sha256hex(s){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function vapidKeys(env){
+ const k="push/vapid.json";let obj=await env.BUILDS.get(k);
+ if(!obj){const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);const jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);const pub=b64u(await crypto.subtle.exportKey("raw",pair.publicKey));
+  await env.BUILDS.put(k,await seal(env,{jwk,pub}),{onlyIf:{etagDoesNotMatch:"*"}});obj=await env.BUILDS.get(k)}
+ const v=await unseal(env,await obj.text());return v;
+}
+async function vapidHeader(env,endpoint,v){
+ const enc=o=>b64u(new TextEncoder().encode(JSON.stringify(o)));
+ const head=enc({typ:"JWT",alg:"ES256"}),body=enc({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+12*3600,sub:"mailto:instapped@gmail.com"});
+ const key=await crypto.subtle.importKey("jwk",v.jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+ const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,new TextEncoder().encode(head+"."+body));
+ return "vapid t="+head+"."+body+"."+b64u(sig)+", k="+v.pub;
+}
+async function pushSubs(env){const out=[];let cursor;do{const r=await env.BUILDS.list({prefix:"push/subs/",limit:1000,cursor,include:["customMetadata"]});for(const o of r.objects||[])out.push(o);cursor=r.truncated?r.cursor:undefined}while(cursor&&out.length<20000);return out.sort((a,b)=>a.key.localeCompare(b.key))}
+/* Newest announcement, kept as one small R2 object so open screens can check for news often without reading the record store. */
+const latestView=a=>a?{id:a.id,title:a.title,body:a.body||"",created_at:a.created_at}:null;
+async function setLatest(env,a){if(env.BUILDS)await env.BUILDS.put("push/latest.json",JSON.stringify(latestView(a)),{httpMetadata:{contentType:"application/json"}})}
+async function latestAnnouncement(env){if(env.BUILDS){const o=await env.BUILDS.get("push/latest.json");if(o){try{return JSON.parse(await o.text())}catch(e){}}}const rows=(await listRecords(env,"announcements")).sort((x,y)=>String(x.created_at||"").localeCompare(String(y.created_at||"")));const a=rows[rows.length-1]||null;await setLatest(env,a).catch(()=>{});return latestView(a)}
+async function pushRoute(path,req,env,user){
+ if(path==="push/latest")return json({announcement:await latestAnnouncement(env)},200,{"cache-control":"no-store"});
+ if(!env.BUILDS)return fail("Notifications aren't available right now.",503);
+ if(path==="push/key")return json({key:(await vapidKeys(env)).pub});
+ if(!user)return fail("Sign in to turn on notifications.",401);
+ if(path==="push/subscribe"){const {endpoint}=await req.json().catch(()=>({}));if(!pushEndpointOk(endpoint))return fail("This browser's notification address isn't supported.");const k="push/subs/"+await sha256hex(endpoint)+".json";await env.BUILDS.put(k,"1",{customMetadata:{e:await seal(env,{endpoint,user_id:user.id,at:now()})}});return json({ok:true})}
+ if(path==="push/unsubscribe"){const {endpoint}=await req.json().catch(()=>({}));if(typeof endpoint==="string"&&endpoint)await env.BUILDS.delete("push/subs/"+await sha256hex(endpoint)+".json");return json({ok:true})}
+ if(path==="push/fanout"){if(user.role!=="admin")return fail("Only the admin can do that.",403);const {offset=0}=await req.json().catch(()=>({}));const all=await pushSubs(env),start=Math.max(0,Math.floor(Number(offset)||0)),slice=all.slice(start,start+PUSH_BATCH);const v=await vapidKeys(env);let sent=0,gone=0,failed=0;
+  await Promise.all(slice.map(async o=>{try{const s=await unseal(env,o.customMetadata?.e||"");if(!pushEndpointOk(s.endpoint)){await env.BUILDS.delete(o.key);gone++;return}const r=await fetch(s.endpoint,{method:"POST",headers:{TTL:"86400",Urgency:"high",Authorization:await vapidHeader(env,s.endpoint,v),"Content-Length":"0"}});if(r.status===404||r.status===410){await env.BUILDS.delete(o.key);gone++}else if(r.ok)sent++;else failed++}catch(e){console.error("push failed",e);failed++}}));
+  const next=start+slice.length-gone,total=all.length-gone;return json({sent,gone,failed,next,total,done:next>=total})}
+ return fail("Route not found",404);
+}
 async function api(req,env,base=""){const u=new URL(req.url),path=u.pathname.replace(/^\/api\/?/,"");const method=req.method;
  if(path==="health"&&method==="GET")return json({ok:true});
  if(path==="auth/signup"&&method==="POST"){const {email,password,display_name}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=="string"||password.length===0)return fail("Use a valid email and enter a password.");if(await findProfileByEmail(env,email))return fail("An account with this email already exists.",409);const uid=id(),salt=b64(crypto.getRandomValues(new Uint8Array(16))),ph=await hashPassword(password,salt);const p={id:uid,email:email.toLowerCase(),display_name:display_name||email.split("@")[0],username:null,bio:"",website_url:"",password_salt:salt,password_hash:ph,created_at:now()};await writeRecord(env,"profiles",p);await writeRecord(env,"email_index",{id:await emailKey(env,p.email),user_id:uid});const token=await sessionToken(env,uid);return json({user:{id:uid,email:p.email},session:{access_token:token}})}
@@ -81,7 +121,9 @@ async function api(req,env,base=""){const u=new URL(req.url),path=u.pathname.rep
  {const im=path.match(/^icons\/([0-9a-f-]{36})\.(png|jpg|gif|webp)$/);if(im&&method==="GET"){if(!env.BUILDS)return fail("Not found",404);const obj=await env.BUILDS.get("icons/"+im[1]+"."+im[2]);if(!obj)return fail("Not found",404);return new Response(obj.body,{headers:{"content-type":ICON_TYPES[im[2]],"cache-control":"public, max-age=31536000, immutable","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; sandbox"}})}}
  if(path==="stats/weekly"&&method==="GET"){const cache=typeof caches!=="undefined"?caches.default:null,ck=new Request("https://stats.instapped-community.internal/weekly");if(cache){const hit=await cache.match(ck);if(hit)return new Response(hit.body,{headers:{"content-type":"application/json; charset=utf-8"}})}const res=json(await weeklyStats(env),200,{"cache-control":"public, max-age=600"});if(cache)await cache.put(ck,res.clone());return res}
  if(path==="storage/download"&&method==="GET"){const ticket=await verify(env,u.searchParams.get("ticket")||"","download");if(!ticket)return fail("Download link expired or invalid",403);const app=await readRecord(env,"apps",ticket.app);if(!app||!(app.build_path||app.instapped_build_id))return fail("Build not found",404);const reqs=await listRecords(env,"test_requests");const allowed=app.owner_id===ticket.sub||reqs.some(r=>r.target_app_id===app.id&&r.requester_id===ticket.sub&&r.status==="accepted")||isAdmin(env,await readRecord(env,"profiles",ticket.sub));if(!allowed)return fail("Download access revoked",403);if(app.instapped_build_id)return instappedDownload(env,app);if(!env.BUILDS)return fail("Build not found",404);const obj=await env.BUILDS.get(app.build_path);if(!obj)return fail("Build file not found",404);return new Response(obj.body,{headers:{"content-type":"application/octet-stream","content-disposition":'attachment; filename="'+app.name.replace(/[^a-z0-9._-]/gi,"_")+'-build"',"cache-control":"private, no-store",...CORS_HEADERS}})}
+ if((path==="push/key"||path==="push/latest")&&method==="GET")return pushRoute(path,req,env,null);
  const user=await currentUser(req,env);
+ if(["push/subscribe","push/unsubscribe","push/fanout"].includes(path)&&method==="POST")return pushRoute(path,req,env,user);
  if(path==="auth/session"&&method==="GET")return json({user:user?{id:user.id,email:user.email}:null,session:null});
  if(path==="auth/logout"&&method==="POST")return json({ok:true});
  if(path==="auth/reset"&&method==="POST")return fail("Password reset email is not configured yet. Configure an email provider before enabling password recovery.",501);
@@ -107,7 +149,7 @@ async function db(req,env,u,table,user){const method=req.method;
    else if(table==="feedback_replies"){r={...pick(["feedback_id","body"]),author_id:user.id};if(!str(r.body,3000)||!r.body.trim())return fail("Replies are limited to 3,000 characters.");const f=await readRecord(env,"feedback",String(r.feedback_id||""));if(!f)return fail("That feedback isn't available.",404);if(f.author_id!==user.id&&f.creator_id!==user.id&&!admin)return fail("Only the tester and the maker can reply here.",403);Object.assign(r,{app_id:f.app_id,requester_id:f.author_id,creator_id:f.creator_id});const other=f.author_id===user.id?f.creator_id:f.author_id;const a=await readRecord(env,"apps",f.app_id);if(other&&other!==user.id)after.push(()=>notify(env,other,"New reply about "+(a?.name||"an app"),user.display_name+" replied to feedback.",{app_id:f.app_id}))}
    else if(table==="site_feedback"){r={...pick(["kind","body"]),user_id:user.id};if(r.kind!==undefined&&!str(r.kind,60))return fail("Invalid feedback type.");if(!str(r.body,5000)||!r.body.trim())return fail("Write your message first (up to 5,000 characters).")}
    else if(table==="ads"){r=pick(["title","body","image_url","link_url","cta_label","active","sort"]);const e=checkAd(r);if(e)return fail(e);r.author_id=user.id}
-   else if(table==="announcements"){r={...pick(["title","body"]),author_id:user.id};if(!str(r.title,120)||!r.title.trim()||!str(r.body||"",2000))return fail("Add a title (up to 120 characters) and a message (up to 2,000).")}
+   else if(table==="announcements"){r={...pick(["title","body"]),author_id:user.id};if(!str(r.title,120)||!r.title.trim()||!str(r.body||"",2000))return fail("Add a title (up to 120 characters) and a message (up to 2,000).");after.push(()=>setLatest(env,r))}
    else if(table==="notifications"){r=pick(["user_id","title","body"]);if(!str(r.title,120)||!r.title.trim()||!str(r.body||"",2000))return fail("Add a title (up to 120 characters) and a message (up to 2,000).");if(!await readRecord(env,"profiles",String(r.user_id||"")))return fail("That member wasn't found.",404);r.from_admin=true}
    else return fail("This collection cannot be written directly",403);
    r.id=id();r.created_at=now();await writeRecord(env,table,r);for(const f of after)await f().catch(e=>console.error("notify failed",e));out.push(r)}
@@ -121,7 +163,7 @@ async function db(req,env,u,table,user){const method=req.method;
    else return fail("This collection cannot be updated directly",403);
    Object.assign(r,safe,{updated_at:now()});await writeRecord(env,table,r);changed.push(r)}
   return json({data:changed})}
- if(method==="DELETE"){const own={apps:"owner_id",app_comments:"author_id"};if(!own[table]&&!["ads","announcements","site_feedback","notifications"].includes(table))return fail("Deletion is not enabled for this collection",403);const filters=filtersFrom(u,/^(eq)\.(.*)$/);if(!filters.length)return fail("Choose what to delete.");const all=await listRecords(env,table);for(const r of all.filter(x=>matches(x,filters))){if(!admin&&(!own[table]||r[own[table]]!==user.id))return fail("Ownership check failed",403);await removeRecord(env,table,r.id)}return json({data:[]})}
+ if(method==="DELETE"){const own={apps:"owner_id",app_comments:"author_id"};if(!own[table]&&!["ads","announcements","site_feedback","notifications"].includes(table))return fail("Deletion is not enabled for this collection",403);const filters=filtersFrom(u,/^(eq)\.(.*)$/);if(!filters.length)return fail("Choose what to delete.");const all=await listRecords(env,table);for(const r of all.filter(x=>matches(x,filters))){if(!admin&&(!own[table]||r[own[table]]!==user.id))return fail("Ownership check failed",403);await removeRecord(env,table,r.id)}if(table==="announcements"&&env.BUILDS)await env.BUILDS.delete("push/latest.json").catch(()=>{});return json({data:[]})}
  return fail("Route not found",404)}
 function checkAd(r){if(!str(r.title,80)||!r.title.trim())return "Give the ad a title (up to 80 characters).";if(r.body!==undefined&&!str(r.body,300))return "Keep the ad text to 300 characters.";if(r.cta_label!==undefined&&!str(r.cta_label,30))return "Keep the button label to 30 characters.";for(const k of ["image_url","link_url"])if(r[k]&&!isHttp(r[k]))return "Ad links must start with http:// or https://.";if(r.active!==undefined&&typeof r.active!=="boolean")return "Invalid ad status.";if(r.sort!==undefined&&!Number.isFinite(r.sort))return "Invalid ad order.";return null}
 /* instapped.com/community: serve the Community app from Cloudflare Pages and the API under /community/api. */
