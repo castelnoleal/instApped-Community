@@ -12,8 +12,8 @@
 /* Keep relative links working when opened as /community without a trailing slash. */
 (function(){var p=location.pathname;if(p.length>1&&!p.endsWith('/')&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+'/'+location.search+location.hash)})();
 </script>
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./favicon.svg">
+<link rel="icon" href="./instapped-icon-96.png" type="image/png">
+<link rel="apple-touch-icon" href="./instapped-icon-256.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,8 @@ a{color:var(--accent)}
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .topbar-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;min-height:62px;padding:0 20px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--gold);display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.logo{width:36px;height:36px;display:block;object-fit:contain;flex:none}
+.big-logo{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto 8px}
 .brand span small{font-weight:500;color:var(--muted);margin-left:6px;font-size:inherit}
 .top-search{flex:1;max-width:420px;margin-left:24px;position:relative}
 .top-search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
@@ -170,7 +171,8 @@ main{min-width:0}
 .auth{max-width:420px;margin:6vh auto 40px;padding:0 16px}
 .auth .card{padding:28px}
 .auth-head{text-align:center;margin-bottom:22px}
-.auth-head .logo{width:56px;height:56px;border-radius:15px;font-size:32px;margin:0 auto 14px;text-decoration:none}
+.auth-head .logo{width:72px;height:72px;margin:0 auto 12px}
+.auth-head .logo img{width:100%;height:100%;object-fit:contain;display:block}
 .auth-head h1{margin:0;font-size:24px;letter-spacing:-.02em}
 .auth-head p{margin:6px 0 0;color:var(--muted)}
 .pw{position:relative}
@@ -284,7 +286,7 @@ function frame(content){
  const c=counts();
  const right=user?'<button class="avatar" data-go="profile" aria-label="Your profile">'+initial()+'</button>':'<button class="btn sm" data-go="signin">Sign in</button>';
  $('#app').innerHTML=
- '<header class="topbar"><div class="topbar-in"><a class="brand" href="#/discover"><div class="logo" aria-hidden="true">📦</div><span>instApped<small>Community</small></span></a>'+
+ '<header class="topbar"><div class="topbar-in"><a class="brand" href="#/discover"><img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true"><span>instApped<small>Community</small></span></a>'+
  '<div class="top-search d-only">'+icon('search')+'<input class="field" id="topSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps"></div>'+
  '<div class="top-right">'+right+'</div></div></header>'+
  '<div class="layout"><nav class="side" aria-label="Main">'+
@@ -329,13 +331,13 @@ function discover(){
  '<div class="top-search m-only" style="margin:0 0 14px;max-width:none">'+icon('search')+'<input class="field" id="inlineSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps"></div>'+
  (cats.length?'<div class="chips"><button class="chip '+(catFilter?'':'on')+'" data-cat="">All</button>'+cats.map(k=>'<button class="chip '+(catFilter===k?'on':'')+'" data-cat="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>':'')+
  '<div class="grid" id="appGrid"></div>'+
- '<div class="promo"><div class="logo" aria-hidden="true">📦</div><div><b>Have a website?</b><span>Turn it into an Android app with instApped, then share it here for testing.</span></div><a class="btn sm" href="https://instapped.com" target="_blank" rel="noopener">Try instApped</a></div>';
+ '<div class="promo"><img class="logo" src="./instapped-icon-256.png" alt="" aria-hidden="true"><div><b>Have a website?</b><span>Turn it into an Android app with instApped, then share it here for testing.</span></div><a class="btn sm" href="https://instapped.com" target="_blank" rel="noopener">Try instApped</a></div>';
 }
 function drawAppGrid(){
  const g=$('#appGrid');if(!g)return;
  const q=searchQ.trim().toLowerCase();
  const list=apps.filter(a=>a.is_published&&(!catFilter||(a.category||'').trim()===catFilter)&&(!q||[a.name,a.short_description,a.category,a.platform,a.profiles?.display_name].join(' ').toLowerCase().includes(q)));
- g.innerHTML=list.length?list.map(appCard).join(''):(apps.some(a=>a.is_published)?'<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>No matches</b>Try another word or category.</div>':'<div class="card empty" style="grid-column:1/-1"><div class="big">📦</div><b>No apps yet</b>Be the first to share an app with the community.'+(user?'<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add your app</button>':'')+'</div>');
+ g.innerHTML=list.length?list.map(appCard).join(''):(apps.some(a=>a.is_published)?'<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>No matches</b>Try another word or category.</div>':'<div class="card empty" style="grid-column:1/-1"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>No apps yet</b>Be the first to share an app with the community.'+(user?'<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add your app</button>':'')+'</div>');
  const is=$('#inlineSearch');if(is&&!is.dataset.bound){is.dataset.bound=1;is.oninput=e=>{searchQ=e.target.value;syncSearch(e.target)}}
 }
 
@@ -355,7 +357,7 @@ function myAppsPage(){
  const testers=id=>allRequests.filter(r=>r.target_app_id===id&&r.status==='accepted').length;
  return '<div class="page-head"><div><h1>My apps</h1><p>Your listings, testers and the feedback they sent.</p></div><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>'+
  (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+t+' tester'+(t===1?'':'s')+' · '+fb+' feedback'+(a.build_path?' · Build uploaded':'')+'</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>':
- '<div class="card empty"><div class="big">📦</div><b>Share your first app</b>Add a listing so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>');
+ '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>');
 }
 
 function requestsPage(){
@@ -388,7 +390,7 @@ function adminPage(){
 /* ---------- Sign in ---------- */
 function authView(){
  const up=authMode==='signup';
- $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover">📦</a><h1>'+(up?'Join instApped Community':'Welcome back')+'</h1><p>'+(up?'Test apps, share yours, and get real feedback.':'Sign in to keep testing and sharing apps.')+'</p></div>'+
+ $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(up?'Join instApped Community':'Welcome back')+'</h1><p>'+(up?'Test apps, share yours, and get real feedback.':'Sign in to keep testing and sharing apps.')+'</p></div>'+
  '<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
  '<form class="form" id="authForm" novalidate>'+(up?'<div><label class="lbl" for="au-name">Your name</label><input class="field" id="au-name" name="name" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>':'')+
  '<div><label class="lbl" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="you@example.com"></div>'+
@@ -525,7 +527,7 @@ function appFormSheet(id){
 
 function helpSheet(){
  sheet('How it works','<div class="form">'+
- [['🔍','Find apps','Browse Discover and open any app to see what the maker wants tested.'],['🧪','Test','Tap Request to test. You can start right away, or offer to swap tests with the maker.'],['💬','Give feedback','Go to My testing and send clear, kind feedback.'],['📦','Share your app','Add it in My apps, upload a build, and turn on Show this app on Discover.'],['🛡️','Stay safe','Only install builds you trust, and check permissions first. Apps here are made by community members.']].map(([e,t,d])=>'<div style="display:flex;gap:14px"><div class="app-icon" style="width:44px;height:44px;font-size:20px">'+e+'</div><div><b>'+t+'</b><div class="muted small">'+d+'</div></div></div>').join('')+'</div>');
+ [['🔍','Find apps','Browse Discover and open any app to see what the maker wants tested.'],['🧪','Test','Tap Request to test. You can start right away, or offer to swap tests with the maker.'],['💬','Give feedback','Go to My testing and send clear, kind feedback.'],['<img src="./instapped-icon-256.png" alt="" style="width:30px;height:30px">','Share your app','Add it in My apps, upload a build, and turn on Show this app on Discover.'],['🛡️','Stay safe','Only install builds you trust, and check permissions first. Apps here are made by community members.']].map(([e,t,d])=>'<div style="display:flex;gap:14px"><div class="app-icon" style="width:44px;height:44px;font-size:20px">'+e+'</div><div><b>'+t+'</b><div class="muted small">'+d+'</div></div></div>').join('')+'</div>');
 }
 
 /* ---------- Actions ---------- */
@@ -563,7 +565,7 @@ document.addEventListener('submit',async e=>{
 });
 
 /* ---------- Start ---------- */
-function errorView(msg){$('#app').innerHTML='<div class="boot"><div class="logo" style="width:56px;height:56px;border-radius:15px;font-size:32px">📦</div><div><b style="font-size:18px">We couldn\'t load the community</b><p class="muted" style="margin:6px 0 16px">'+esc(msg)+'</p><button class="btn" onclick="location.reload()">Try again</button></div></div>'}
+function errorView(msg){$('#app').innerHTML='<div class="boot"><img class="logo" style="width:64px;height:64px" src="./instapped-icon-256.png" alt="instApped"><div><b style="font-size:18px">We couldn\'t load the community</b><p class="muted" style="margin:6px 0 16px">'+esc(msg)+'</p><button class="btn" onclick="location.reload()">Try again</button></div></div>'}
 async function boot(){
  if(!window.Community?.createClient)return errorView('Please check your internet connection and try again.');
  sb=window.Community.createClient(API_URL);

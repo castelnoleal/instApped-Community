@@ -8,6 +8,8 @@
   "background_color": "#f2f3f6",
   "theme_color": "#101a2e",
   "icons": [
-    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "./instapped-icon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "./instapped-icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "./instapped-icon.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
   ]
 }
