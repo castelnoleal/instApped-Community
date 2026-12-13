@@ -324,6 +324,71 @@ img.avatar{object-fit:cover;padding:0;background:var(--surface-2)}
 @media (max-width:900px){.hl{grid-template-columns:1fr;gap:8px}.hl-card{flex-direction:row;align-items:center;flex-wrap:wrap}.perks{grid-template-columns:1fr}}
 @media (max-width:560px){.link-row{grid-template-columns:1fr auto}.link-row select{grid-column:1/-1}.maker-head,.photo-row{align-items:flex-start}}
 .import-note{margin:0 0 14px}.focus-row{background:color-mix(in srgb,var(--gold,#e0b050) 10%,transparent);border-radius:12px}.logo-sm{width:36px;height:36px;border-radius:9px;flex:none}
+
+/* ---------- Live news, notifications and motion ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px) scale(.98)}}
+@keyframes popIn{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}}
+#main.enter>*{animation:fadeUp .38s cubic-bezier(.2,.7,.2,1) both}
+#main.enter>*:nth-child(2){animation-delay:.04s}#main.enter>*:nth-child(3){animation-delay:.08s}#main.enter>*:nth-child(4){animation-delay:.12s}#main.enter>*:nth-child(5){animation-delay:.16s}#main.enter>*:nth-child(n+6){animation-delay:.2s}
+.grid>.app{animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both}
+.grid>.app:nth-child(2){animation-delay:.05s}.grid>.app:nth-child(3){animation-delay:.1s}.grid>.app:nth-child(4){animation-delay:.15s}.grid>.app:nth-child(n+5){animation-delay:.2s}
+.app,.stat[data-go],.boost-cta{transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){.app:hover,.stat[data-go]:hover,.boost-cta:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,26,46,.06),0 18px 40px -16px rgba(16,26,46,.28)}}
+.mail-badge{animation:popIn .35s ease both}
+.mail.ring svg{animation:ring .9s ease;transform-origin:50% 10%}
+.toast{animation:fadeUp .25s ease}
+.ann-banner{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 16px;margin:0 0 18px;border-radius:var(--r);background:linear-gradient(135deg,var(--navy),#1d2b4a);color:#e8ebf3;box-shadow:var(--shadow);animation:slideDown .45s cubic-bezier(.2,.8,.2,1) both;transition:opacity .2s,transform .2s}
+.ann-banner.out{opacity:0;transform:translateY(-8px)}
+.ann-banner>img{width:36px;height:36px;border-radius:10px;flex:none;background:#fff}
+.ann-banner .grow{min-width:0}.ann-banner [data-act]{cursor:pointer}
+.ann-banner b{display:block;font-size:15px}.ann-banner p{margin:3px 0 0;font-size:14px;color:#c9cfdd;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ann-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}.ann-tag svg{width:13px;height:13px}
+.ann-banner .btn{color:#e8ebf3;background:rgba(255,255,255,.08)}
+.push-card{display:flex;align-items:center;gap:14px;margin:0 0 18px;flex-wrap:wrap;animation:slideDown .45s .1s cubic-bezier(.2,.8,.2,1) both}
+.push-card .bell{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--accent);flex:none;animation:ring 1.2s 1s ease}
+.push-card .grow b{display:block}
+/* Packaging art: an app drops into a box, the box closes and ships to the community */
+.pkg{display:block;margin:0 auto;max-width:100%;height:auto;overflow:visible}
+.pk-shadow{fill:rgba(16,26,46,.12)}.pk-back{fill:#9c7224}.pk-body{fill:var(--gold)}.pk-side{fill:var(--gold-deep)}.pk-flapfill{fill:#ecc46e}
+.pk-tape{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.85}
+.pk-tile-bg{fill:#fff;stroke:var(--line)}
+.pk-tick{fill:var(--ok)}.pk-tick path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pk-trail{fill:none;stroke:var(--gold-deep);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;opacity:.6}
+.pk-hub{fill:var(--gold-soft);stroke:var(--line)}
+.pk-person circle,.pk-person path{fill:var(--navy)}
+@media (prefers-color-scheme:dark){.pk-person circle,.pk-person path{fill:#e8ebf3}.pk-shadow{fill:rgba(0,0,0,.35)}}
+.pk-heart{fill:#e5484d}
+.pkg-pack .pk-tile{animation:pkDrop 4.8s cubic-bezier(.5,0,.5,1) infinite}
+.pkg-pack .pk-flap{transform-box:fill-box;animation:pkFlapL 4.8s ease infinite}
+.pkg-pack .pk-flap-r{animation-name:pkFlapR}
+.pkg-pack .pk-lid-l{transform-origin:0 50%}.pkg-pack .pk-lid-r{transform-origin:100% 50%}
+.pkg-pack .pk-sealed{animation:pkSeal 4.8s ease infinite}
+.pkg-pack .pk-boxg{transform-box:fill-box;transform-origin:50% 100%;animation:pkBounce 4.8s ease infinite}
+@keyframes pkDrop{0%{transform:translateY(-14px);opacity:0}10%{transform:translateY(0);opacity:1}28%{transform:translateY(0)}44%,100%{transform:translateY(54px);opacity:1}}
+@keyframes pkFlapL{0%,44%{transform:rotate(-125deg)}56%,90%{transform:rotate(0)}100%{transform:rotate(-125deg)}}
+@keyframes pkFlapR{0%,44%{transform:rotate(125deg)}56%,90%{transform:rotate(0)}100%{transform:rotate(125deg)}}
+@keyframes pkSeal{0%,56%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1.1)}66%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:0}}
+.pk-sealed{transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pkBounce{0%,52%,64%,100%{transform:scaleY(1)}57%{transform:scaleY(.94)}}
+.pkg-share .pk-parcel{offset-path:path('M58 52 Q118 -6 172 42');offset-rotate:0deg;animation:pkFly 3.8s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes pkFly{0%,12%{offset-distance:0%;opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1)}62%{offset-distance:100%;opacity:1;transform:scale(1)}70%,100%{offset-distance:100%;opacity:0;transform:scale(.4)}}
+.pkg-share .pk-heart{transform-box:fill-box;transform-origin:50% 100%;animation:pkHeart 3.8s ease infinite;opacity:0}
+.pkg-share .pk-heart.h2{animation-delay:.15s}.pkg-share .pk-heart.h3{animation-delay:.3s}
+@keyframes pkHeart{0%,62%{opacity:0;transform:translateY(4px) scale(.4)}70%{opacity:1;transform:translateY(-2px) scale(1)}86%{opacity:0;transform:translateY(-12px) scale(1)}100%{opacity:0}}
+.pkg-share .pk-person{transform-box:fill-box;transform-origin:50% 100%;animation:pkCheer 3.8s ease infinite}
+.pkg-share .pk-person.p2{animation-delay:.1s}.pkg-share .pk-person.p3{animation-delay:.2s}
+@keyframes pkCheer{0%,62%,80%,100%{transform:translateY(0)}68%{transform:translateY(-4px)}}
+.pkg-share .pk-home{transform-box:fill-box;transform-origin:50% 100%;animation:pkSend 3.8s ease infinite}
+@keyframes pkSend{0%,8%,22%,100%{transform:scale(1)}14%{transform:scale(.92,1.06)}}
+.pkg-hero{display:flex;align-items:center;gap:20px;padding:20px 22px;margin-bottom:18px;overflow:hidden}
+.pkg-hero .pkg{width:200px;flex:none}
+.pkg-hero b{display:block;font-size:17px;margin-bottom:4px}
+.pkg-hero .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:640px){.pkg-hero{flex-direction:column;text-align:center}.pkg-hero .steps{justify-content:center}}
+.empty .pkg{width:150px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.pkg *{animation:none!important;offset-distance:100%}.pkg-pack .pk-tile{opacity:0}.pkg-share .pk-parcel{opacity:0}}
 </style>
 </head>
 <body>
@@ -405,7 +470,7 @@ function sharedFrom(x){return apps.find(a=>a.owner_id===user?.id&&a.instapped_pi
 async function loadAll(){
  const appsQ=sb.from('apps').select('*').order('created_at',{ascending:false});
  const adsQ=sb.from('ads').select('*');
- if(!user){const [a,ad]=await Promise.all([appsQ,adsQ]);if(a.error)throw new Error(a.error.message);apps=a.data||[];ads=ad.data||[];allRequests=[];allFeedback=[];members=[];profile=null;announcements=[];notes=[];replies=[];siteFeedback=[];return}
+ if(!user){const [a,ad,an]=await Promise.all([appsQ,adsQ,sb.from('announcements').select('*')]);if(a.error)throw new Error(a.error.message);apps=a.data||[];ads=ad.data||[];allRequests=[];allFeedback=[];members=[];profile=null;announcements=an.data||[];notes=[];replies=[];siteFeedback=[];return}
  const [p,a,r,f,ad,an,n,rp]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),appsQ,sb.from('test_requests').select('*').order('created_at',{ascending:false}),sb.from('feedback').select('*').order('created_at',{ascending:false}),adsQ,sb.from('announcements').select('*'),sb.from('notifications').select('*'),sb.from('feedback_replies').select('*')]);
  if(a.error)throw new Error(a.error.message);
  profile=p.data||{id:user.id,display_name:(user.email||'').split('@')[0]};apps=a.data||[];allRequests=r.data||[];allFeedback=f.data||[];ads=ad.data||[];announcements=an.data||[];notes=n.data||[];replies=rp.data||[];
@@ -425,6 +490,80 @@ function inboxSheet(){
 }
 async function markSeen(){if(!unread())return;const t=new Date().toISOString();profile.inbox_seen_at=t;document.querySelectorAll('.mail-badge').forEach(b=>b.remove());await sb.from('profiles').update({inbox_seen_at:t}).eq('id',user.id)}
 
+/* ---------- Packaging art ---------- */
+function pkgArt(kind,cls){
+ const box=(x,y,w,h)=>'<rect class="pk-body" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4"/><rect class="pk-side" x="'+(x+w-10)+'" y="'+y+'" width="10" height="'+h+'" rx="3"/><path class="pk-tape" d="M'+(x+w/2-5)+' '+(y+1)+'V'+(y+h-1)+'"/>';
+ if(kind==='share')return '<svg class="pkg pkg-share'+(cls?' '+cls:'')+'" viewBox="0 0 220 112" role="img" aria-label="An app packed in instApped going to the community">'+
+  '<ellipse class="pk-shadow" cx="44" cy="100" rx="30" ry="4"/><ellipse class="pk-shadow" cx="178" cy="100" rx="38" ry="4"/>'+
+  '<g class="pk-home">'+box(18,54,52,44)+'<image href="./instapped-icon-96.png" x="26" y="64" width="18" height="18"/></g>'+
+  '<path class="pk-trail" d="M58 52 Q118 -6 172 42"/>'+
+  '<circle class="pk-hub" cx="178" cy="66" r="34"/>'+
+  '<g class="pk-person p1"><circle cx="160" cy="68" r="6"/><path d="M150 88a10 10 0 0 1 20 0z"/></g>'+
+  '<g class="pk-person p2"><circle cx="178" cy="60" r="7"/><path d="M166 84a12 12 0 0 1 24 0z"/></g>'+
+  '<g class="pk-person p3"><circle cx="196" cy="68" r="6"/><path d="M186 88a10 10 0 0 1 20 0z"/></g>'+
+  '<path class="pk-heart h1" d="M160 50c-2-3-6-1-5 2l5 5 5-5c1-3-3-5-5-2z"/><path class="pk-heart h2" d="M178 40c-2-3-6-1-5 2l5 5 5-5c1-3-3-5-5-2z"/><path class="pk-heart h3" d="M196 50c-2-3-6-1-5 2l5 5 5-5c1-3-3-5-5-2z"/>'+
+  '<g class="pk-parcel"><rect class="pk-body" x="-9" y="-8" width="18" height="15" rx="2"/><path class="pk-tape" d="M0 -7V6" style="stroke-width:2"/></g>'+
+ '</svg>';
+ return '<svg class="pkg pkg-pack'+(cls?' '+cls:'')+'" viewBox="0 0 160 112" role="img" aria-label="An app being packed into a box">'+
+  '<ellipse class="pk-shadow" cx="80" cy="104" rx="44" ry="5"/>'+
+  '<g class="pk-boxg"><rect class="pk-back" x="44" y="52" width="72" height="10" rx="3"/>'+
+  '<g class="pk-tile"><rect class="pk-tile-bg" x="64" y="6" width="32" height="32" rx="8"/><image href="./instapped-icon-96.png" x="68" y="10" width="24" height="24"/></g>'+
+  '<rect class="pk-body" x="44" y="58" width="72" height="44" rx="5"/><rect class="pk-side" x="104" y="58" width="12" height="44" rx="4"/>'+
+  '<g class="pk-flap pk-lid-l"><rect class="pk-flapfill" x="44" y="53" width="36" height="7" rx="2"/></g>'+
+  '<g class="pk-flap pk-flap-r pk-lid-r"><rect class="pk-flapfill" x="80" y="53" width="36" height="7" rx="2"/></g>'+
+  '<g class="pk-sealed"><path class="pk-tape" d="M80 56V100"/><circle class="pk-tick" cx="62" cy="80" r="9"/><g class="pk-tick"><path d="M58 80l3 3 5-6"/></g></g></g>'+
+ '</svg>';
+}
+
+/* ---------- Live news ----------
+   Open screens check for a new announcement every 45 seconds while visible, when you come back to the tab,
+   and right away when a push notification arrives. No reload needed. */
+const DISMISS_KEY='ic_ann_dismissed',PUSH_ASKED='ic_push_asked';
+let newsBusy=false,notesAt=0,pushState='';
+function newestAnn(){return [...announcements].sort(byDate).pop()||null}
+function annBanner(){const a=newestAnn();let gone='';try{gone=localStorage.getItem(DISMISS_KEY)||''}catch{}
+ if(!a||gone===a.id||Date.now()-Date.parse(a.created_at||0)>14*864e5)return '';
+ return '<div class="ann-banner" role="status"><img src="./instapped-icon-96.png" alt=""><div class="grow"'+(user?' data-act="inbox"':'')+'><span class="ann-tag">'+icon('megaphone')+'Announcement</span><b>'+esc(a.title)+'</b>'+(a.body?'<p>'+esc(a.body)+'</p>':'')+'</div><button class="btn icon soft" data-act="annclose" data-id="'+esc(a.id)+'" aria-label="Dismiss announcement">'+icon('close')+'</button></div>'}
+function pushPrompt(){if(!user||pushState!=='off'||!['discover','myapps'].includes(route().name))return '';try{if(localStorage.getItem(PUSH_ASKED))return ''}catch{}
+ return '<div class="card pad push-card"><span class="bell">'+icon('mail')+'</span><div class="grow"><b>Get notified about announcements</b><span class="muted small">We\'ll only send community news, nothing else.</span></div><div class="acts"><button class="btn sm" data-act="pushon">Turn on</button><button class="btn sm soft" data-act="pushlater">Not now</button></div></div>'}
+function annSlot(){return annBanner()+pushPrompt()}
+function paintAnn(){const s=$('#annSlot');if(s)s.innerHTML=annSlot()}
+function paintBadge(ring){const u=unread(),t=u>9?'9+':String(u);document.querySelectorAll('.mail').forEach(m=>{let b=m.querySelector('.mail-badge');m.setAttribute('aria-label','Inbox'+(u?', '+u+' new':''));if(!u){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='badge mail-badge';m.appendChild(b)}b.textContent=t;if(ring){m.classList.remove('ring');void m.offsetWidth;m.classList.add('ring')}})}
+async function checkNews(force){
+ if(newsBusy||!sb||(document.hidden&&!force))return;newsBusy=true;
+ try{let fresh=false;
+  const r=await sb.get('push/latest');const a=r.data?.announcement;
+  if(a&&a.id&&!announcements.some(x=>x.id===a.id)){announcements.push(a);fresh=true;toast('New announcement: '+a.title)}
+  if(user&&(force||Date.now()-notesAt>120000)){notesAt=Date.now();const n=await sb.from('notifications').select('*');if(!n.error&&Array.isArray(n.data)){const before=new Set(notes.map(x=>x.id));const add=n.data.filter(x=>!before.has(x.id)&&x.user_id===user.id);notes=n.data;if(add.length){if(!fresh)toast(add.length===1?'New message: '+add[0].title:'You have '+add.length+' new messages');fresh=true}}}
+  if(fresh){paintAnn();paintBadge(true)}
+ }catch(e){}finally{newsBusy=false}
+}
+setInterval(()=>checkNews(),45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNews()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type!=='news')return;checkNews(true).then(()=>{if(e.data.open==='inbox'&&user)inboxSheet()})});
+
+/* ---------- Push notifications ---------- */
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent||'')&&!window.navigator.standalone;
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+async function pushSub(){if(!pushOk())return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function readPushState(){if(!pushOk())pushState=isIOS()?'ios':'unsupported';else if(Notification.permission==='denied')pushState='blocked';else{try{pushState=(await pushSub())?'on':'off'}catch{pushState='off'}}paintPush();return pushState}
+function pushLabel(){return {on:'On',off:'Off',blocked:'Blocked',ios:'Home Screen only',unsupported:'Not available'}[pushState]||'…'}
+function paintPush(){const p=$('#pushPill');if(p){p.textContent=pushLabel();p.className='pill'+(pushState==='on'?' ok dot':'')}paintAnn()}
+function keyBytes(k){const b=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushOn(){
+ try{localStorage.setItem(PUSH_ASKED,'1')}catch{}
+ if(!pushOk()){paintAnn();return toast(isIOS()?'On iPhone and iPad, add Community to your Home Screen first, then turn on notifications there.':'This browser can\'t show notifications.')}
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted'){pushState=perm==='denied'?'blocked':'off';paintPush();return toast('Notifications are off. You can allow them in your browser settings.')}
+ try{const k=await sb.get('push/key');if(k.error)return toast(k.error.message);const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k.data.key)});const r=await sb.post('push/subscribe',{endpoint:sub.endpoint});if(r.error)return toast(r.error.message);pushState='on';paintPush();toast('Notifications are on')}
+ catch(e){toast('We couldn\'t turn on notifications on this device.')}
+}
+async function pushOff(){try{const sub=await pushSub();if(sub){await sb.post('push/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe().catch(()=>{})}}catch{}pushState='off';paintPush();toast('Notifications are off')}
+function pushToggle(){if(pushState==='on')return pushOff();if(pushState==='blocked')return toast('Notifications are blocked for this site. Allow them in your browser settings, then try again.');return pushOn()}
+async function sendPushes(){let offset=0,sent=0,total=0;
+ for(let i=0;i<250;i++){const r=await sb.post('push/fanout',{offset});if(r.error)return toast('Announcement sent. Push alerts didn\'t go out: '+r.error.message);sent+=r.data.sent||0;total=r.data.total||0;if(r.data.done)break;offset=r.data.next;toast('Sending push alerts… '+offset+' of '+total)}
+ toast('Announcement sent'+(total?'. Push alert sent to '+plural(sent,'device'):''))}
+
 /* ---------- Shell ---------- */
 function counts(){const rq=myRequests();return {incoming:rq.filter(r=>r.creator_id===user?.id&&r.status==='pending').length,active:rq.filter(r=>r.requester_id===user?.id&&r.status==='accepted').length,mine:apps.filter(a=>a.owner_id===user?.id).length}}
 const SETTINGS_ROUTES=['settings','profile','admin','privacy','premium'];
@@ -442,7 +581,7 @@ function frame(content){
  navLink('discover','Discover','discover')+navLink('top','This week','trophy')+
  (user?navLink('testing','My testing','testing',c.active)+navLink('myapps','My apps','apps')+navLink('requests','Requests','requests',c.incoming)+'<hr>'+navLink('settings','Settings','settings')+(isAdmin()?navLink('admin','Admin','admin'):''):'<hr>'+navLink('signin','Sign in','profile'))+
  '<button class="nav" data-act="help">'+icon('help')+'How it works</button></nav>'+
- '<main id="main">'+content+'</main></div>'+
+ '<main id="main"><div id="annSlot">'+annSlot()+'</div>'+content+'</main></div>'+
  '<nav class="tabbar" aria-label="Main">'+tab('discover','Discover','discover')+tab('testing','Testing','testing',c.active)+tab('myapps','My apps','apps')+tab('requests','Requests','requests',c.incoming)+(user?tab('settings','Settings','settings'):tab('signin','Sign in','profile'))+'</nav>';
  const ts=$('#topSearch');if(ts)ts.oninput=e=>{searchQ=e.target.value;if(route().name!=='discover')go('discover');else syncSearch(e.target)};
 }
@@ -463,6 +602,7 @@ function render(){
  const pages={import:importPage,discover,testing:testingPage,myapps:myAppsPage,requests:requestsPage,settings:settingsPage,profile:profilePage,admin:adminPage,maker:()=>makerPage(id),top:topPage,privacy:privacyPage,premium:premiumPage};
  const prevScroll=window.scrollY,stay=name==='app'||(render.last==='app'&&name==='discover');
  frame((pages[name]||discover)());
+ if(render.last!==name)$('#main')?.classList.add('enter');
  if(name==='discover'||name==='app'){drawAppGrid();drawWeekly()}
  if(name==='top')drawTop();
  if(name==='maker')drawMaker(id);
@@ -490,6 +630,7 @@ function discover(){
  return head(greet,user?'Find something new to test, or see what needs you.':'Test new apps, give honest feedback, and get your own app tested.',user?'':'<button class="btn" data-go="signin" data-mode="signup">Join free</button>')+
  (user?'<div class="stats"><div class="card stat" data-go="testing"><b>'+c.active+'</b><span>Apps you\'re testing</span></div><div class="card stat" data-go="requests"><b>'+c.incoming+'</b><span>Requests for you</span></div><div class="card stat" data-go="myapps"><b>'+c.mine+'</b><span>Your apps</span></div></div>':'')+
  '<div class="top-search m-only" style="margin:0 0 14px;max-width:none">'+icon('search')+'<input class="field" id="inlineSearch" type="search" placeholder="Search apps and makers" value="'+esc(searchQ)+'" autocomplete="off" aria-label="Search apps and makers"></div>'+
+ ((!user||!c.mine)?'<div class="card pkg-hero">'+pkgArt('share')+'<div><b>Built an app with instApped?</b><span class="muted">Share it here in a few taps. Testers download your build, try it, and tell you what to fix.</span><div class="steps"><span class="pill">1. Build in instApped</span><span class="pill">2. Share on Community</span><span class="pill ok">3. Get testers</span></div></div></div>':'')+
  '<div id="weekly"></div>'+
  (cats.length?'<div class="chips"><button class="chip '+(catFilter?'':'on')+'" data-cat="">All</button>'+cats.map(k=>'<button class="chip '+(catFilter===k?'on':'')+'" data-cat="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>':'')+
  '<div id="makerHits"></div><div class="grid" id="appGrid"></div><div class="ads">'+adsHtml()+'</div>';
@@ -550,13 +691,14 @@ function testingPage(){
 
 function importPage(){
  const d=pendingImport();
- if(!d)return head('Share from instApped','Bring the apps you built with instApped to the community.')+'<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>No instApped apps here yet</b>Open instApped, go to Projects and tap Share on Community. Your apps will show up here, ready to share.<br><br><a class="btn" href="https://create.instapped.com/" target="_blank" rel="noopener">Open instApped</a></div>';
+ if(!d)return head('Share from instApped','Bring the apps you built with instApped to the community.')+'<div class="card empty">'+pkgArt('pack')+'<b>No instApped apps here yet</b>Open instApped, go to Projects and tap Share on Community. Your apps will show up here, ready to share.<br><br><a class="btn" href="https://create.instapped.com/" target="_blank" rel="noopener">Open instApped</a></div>';
  const row=x=>{const on=sharedFrom(x);const ic=x.icon?'<img class="app-icon" src="'+esc(x.icon)+'" alt="">':'<div class="app-icon">📱</div>';
   let acts;
   if(on)acts=(x.build&&on.instapped_build_id!==x.build?'<button class="btn sm" data-upbuild="'+esc(x.pid)+'">Share newest build</button>':'<span class="pill ok dot">Shared</span>')+'<button class="btn sm line" data-open="'+esc(on.id)+'">Open</button>';
   else acts='<button class="btn sm" data-share="'+esc(x.pid)+'">Share</button>';
   return '<div class="row'+(d.focus===x.pid?' focus-row':'')+'">'+ic+'<div class="grow"><b>'+esc(x.name)+'</b><span class="muted small">'+(x.version?'v'+esc(x.version)+' · ':'')+(x.build?'Testers who join can download it':'No build yet. You can share its links')+'</span></div><div class="acts">'+acts+'</div></div>'};
  return head('Your instApped apps','Apps you built with instApped on your device. Share one and testers who join can download it right here.')+
+ '<div class="card pkg-hero">'+pkgArt('share')+'<div><b>Packed in instApped, ready to share</b><span class="muted">Tap Share on an app. Testers who join can download your build right here, and send you feedback.</span></div></div>'+
  '<div class="card">'+d.apps.map(row).join('')+'</div>'+
  '<p class="hint">Rebuilt an app in instApped? Tap Share on Community there again, then Share newest build here. Only your newest build is kept for testers.</p>'+
  '<button class="btn sm soft" data-act="clearimport">Clear this list</button>';
@@ -573,7 +715,7 @@ function myAppsPage(){
  (waiting?'<button class="card pad boost-cta" data-go="import"><img class="logo-sm" src="./instapped-icon-96.png" alt=""><div class="grow"><b>'+plural(waiting,'app')+' from instApped ready to share</b><span class="muted small">Testers who join can download them here.</span></div></button>':'')+
  (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+plural(t,'tester')+' · '+fb+' feedback</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>'+
  '<button class="card pad boost-cta" data-go="premium">'+icon('bolt')+'<div class="grow"><b>Boost your apps</b><span class="muted small">Get to the top of Discover and into featured spots. Coming soon.</span></div><span class="pill warn">Soon</span></button>':
- '<div class="card empty"><img class="big-logo" src="./instapped-icon-256.png" alt=""><b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>')+
+ '<div class="card empty">'+pkgArt('pack')+'<b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>')+
  '<p class="hint">Built your app with instApped? In instApped, open Projects and tap Share on Community. Testers can then download it here.</p>';
 }
 
@@ -594,7 +736,7 @@ function settingsPage(){
  const ext=(href,ic,label,sub)=>'<a class="nav" href="'+href+'" target="_blank" rel="noopener">'+icon(ic)+'<span class="grow">'+label+'<small class="muted">'+sub+'</small></span></a>';
  return head('Settings','Your profile, messages and ways to reach us.')+
  '<button class="card pad profile-card" data-go="profile">'+avatar(p,'lg')+'<div class="grow"><b>'+esc(p.display_name||'Your name')+'</b><span class="muted small">'+esc(user.email||'')+'</span>'+(isAdmin()?'<span class="pill warn" style="margin-top:6px">Admin</span>':'')+'</div><span class="muted small">Edit profile ›</span></button>'+
- '<div class="section-title">Community</div><div class="card menu">'+nav('data-act="inbox"','mail','Inbox',u?'<span class="badge">'+u+'</span>':'')+nav('data-go="top"','trophy','This week\'s highlights')+nav('data-go="premium"','bolt','Boost your apps','<span class="pill warn">Coming soon</span>')+(isAdmin()?nav('data-go="admin"','admin','Admin dashboard'):'')+'</div>'+
+ '<div class="section-title">Community</div><div class="card menu">'+nav('data-act="inbox"','mail','Inbox',u?'<span class="badge">'+u+'</span>':'')+nav('data-act="pushtoggle"','megaphone','Notifications<small class="muted">'+(pushState==='ios'?'Add Community to your Home Screen to get them':'Announcements on this device')+'</small>','<span id="pushPill" class="pill'+(pushState==='on'?' ok dot':'')+'">'+pushLabel()+'</span>')+nav('data-go="top"','trophy','This week\'s highlights')+nav('data-go="premium"','bolt','Boost your apps','<span class="pill warn">Coming soon</span>')+(isAdmin()?nav('data-go="admin"','admin','Admin dashboard'):'')+'</div>'+
  '<div class="section-title">Help and feedback</div><div class="card menu">'+nav('data-act="sitefb"','chat','Send us feedback')+nav('data-act="help"','help','How it works')+nav('data-go="privacy"','lock','Privacy policy')+'</div>'+
  '<div class="section-title">Reach us</div><div class="card menu">'+ext(CONTACT.website,'globe','Website','instapped.com')+ext(CONTACT.facebook,'link','Facebook','facebook.com/instapped')+ext('mailto:'+CONTACT.email,'mail','Email',CONTACT.email)+'</div>'+
  '<div class="card menu" style="margin-top:16px"><button class="nav" style="color:var(--danger)" data-act="signout">'+icon('logout')+'Sign out</button></div>';
@@ -879,6 +1021,10 @@ document.addEventListener('click',async e=>{
   case 'close':closeSheet(el.closest('.sheet-wrap'));break;
   case 'help':helpSheet();break;
   case 'inbox':inboxSheet();break;
+  case 'annclose':try{localStorage.setItem(DISMISS_KEY,d.id||'')}catch(e){}{const b=el.closest('.ann-banner');if(b){b.classList.add('out');setTimeout(paintAnn,220)}else paintAnn()}break;
+  case 'pushon':el.disabled=true;await pushOn();break;
+  case 'pushlater':try{localStorage.setItem(PUSH_ASKED,'1')}catch(e){}paintAnn();break;
+  case 'pushtoggle':await pushToggle();break;
   case 'sitefb':siteFeedbackSheet();break;
   case 'newapp':appFormSheet();break;
   case 'clearimport':if(!confirm('Clear the list of instApped apps from this browser? Apps you already shared stay on Community.'))return;try{localStorage.removeItem(IMPORT_KEY)}catch(e){}go('myapps');break;
@@ -901,7 +1047,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('submit',async e=>{
  const f=e.target;
  if(f.classList.contains('fbReplyForm')){e.preventDefault();const body=String(new FormData(f).get('body')||'').trim();if(!body)return;const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('feedback_replies').insert({feedback_id:f.dataset.fid,body});if(error){b.disabled=false;return toast(error.message)}await reloadReplies();const w=f.closest('.sheet-wrap');if(w?.reopen)reopen(w,w.reopen);toast('Reply sent');return}
- if(f.id==='annForm'){e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('announcements').insert({title:d.title.trim(),body:d.body.trim()});b.disabled=false;if(error)return toast(error.message);toast('Announcement sent to everyone');refresh();return}
+ if(f.id==='annForm'){e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;const {data:made,error}=await sb.from('announcements').insert({title:d.title.trim(),body:d.body.trim()});if(error){b.disabled=false;return toast(error.message)}f.reset();if(Array.isArray(made))made.forEach(x=>{if(!announcements.some(y=>y.id===x.id))announcements.push(x)});paintAnn();toast('Announcement posted. Sending push alerts…');await sendPushes();b.disabled=false;refresh();return}
  if(f.id==='msgForm'){e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;const {error}=await sb.from('notifications').insert({user_id:d.user_id,title:d.title.trim(),body:d.body.trim()});b.disabled=false;if(error)return toast(error.message);f.reset();toast('Message sent');return}
  if(f.id!=='profileForm')return;e.preventDefault();
  const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button');b.disabled=true;
@@ -920,7 +1066,7 @@ async function boot(){
  if(s.error&&s.error.network)return errorView(s.error.message);
  user=s.data?.session?.user||null;
  try{await loadAll()}catch(e){return errorView(e.message)}
- render();
+ render();readPushState();
 }
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
