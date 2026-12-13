@@ -56,7 +56,7 @@ function adminPage(){return '<div class="welcome"><div><h1>Admin dashboard</h1><
 document.addEventListener('submit',async e=>{if(e.target.id==='profileForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let {error}=await sb.from('profiles').update(d).eq('id',user.id);if(error)return toast(error.message);toast('Profile updated');await loadData()}});
 boot().catch(error=>{
  const root=document.getElementById('root');
- if(root) root.innerHTML='<div class="shell"><div class="panel"><h2>Community connection failed</h2><p>The page loaded, but it could not complete its connection to the Community API.</p><p class="notice">'+esc(error?.message||'Unknown connection error')+'</p><p>Check that the API URL is correct and that the Worker allows this Pages domain in FRONTEND_ORIGIN.</p><button class="btn" onclick="localStorage.removeItem('ic_url');location.reload()">Reconnect API</button> <button class="btn secondary" onclick="location.reload()">Retry</button></div></div>';
+ if(root) root.innerHTML='<div class="shell"><div class="panel"><h2>Community connection failed</h2><p>The page loaded, but it could not complete its connection to the Community API.</p><p class="notice">'+esc(error?.message||'Unknown connection error')+'</p><p>Check that the API URL is correct and that the Worker allows this Pages domain in FRONTEND_ORIGIN.</p><button class="btn" onclick="localStorage.removeItem(\'ic_url\');location.reload()">Reconnect API</button> <button class="btn secondary" onclick="location.reload()">Retry</button></div></div>';
  console.error('instApped Community boot failed:',error);
 });
 </script></body></html>
