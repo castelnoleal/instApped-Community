@@ -57,3 +57,14 @@ Deploy the repository root to Cloudflare Pages. Set the Worker API URL in the co
 - Configure strict CORS, rate limits, request size limits, security headers, backup/recovery, audit logging, moderation/reporting, and concurrency-safe writes before launch.
 - GitHub's history is a recovery mechanism, not a substitute for encrypted offsite backups.
 - This backend deliberately does not use Supabase or D1 for application records.
+
+## Phase 1 security changes (branch phase1-stabilization)
+
+- **Admin:** admin rights now come from `ADMIN_USER_IDS` in `wrangler.toml`. `ADMIN_EMAILS` alone no longer makes anyone admin, because emails are not verified yet. After signing up, call `GET /api/auth/session` with your token to read your account id, add it to `ADMIN_USER_IDS`, and redeploy.
+- **Sessions and download tickets** carry a token type, so a download link can no longer be used as a login. Tokens issued before this change stop working; users sign in again.
+- **Email index:** each account gets an encrypted `data/email_index/<hmac>.json` file. Login and signup read one file instead of every profile. Accounts created before this change need `LEGACY_EMAIL_SCAN = "1"` set once so their first login builds the index (the private repo had no accounts when this was written).
+- **Password check** reads the hash's version prefix and compares in constant time.
+- **Create requests** keep only known fields for apps, comments and feedback. Feedback records store the app owner, so owners can read feedback on their apps.
+- **CORS:** `FRONTEND_ORIGINS` lists exact allowed origins, including `https://instapped.com`.
+- **CPU note:** each password hash costs about 50 ms of CPU. The Workers Free plan allows about 10 ms per request, so signup and login need the Workers Paid plan or a lighter hash setting.
+
