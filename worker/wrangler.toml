@@ -10,7 +10,7 @@ GITHUB_DATA_REPO = "instAppedComBase"
 GITHUB_DATA_BRANCH = "main"
 # Admin rights. ADMIN_USER_IDS is the account id(s) of administrators (comma-separated).
 # Sign up first, read your id from GET /api/auth/session, then put it here and redeploy.
-ADMIN_USER_IDS = ""
+ADMIN_USER_IDS = "909cd265-723e-4ae5-a18c-48ebb945c44c"
 # ADMIN_EMAILS only grants admin once email verification exists and the email is verified.
 ADMIN_EMAILS = "instapped@gmail.com"
 # Exact frontend origins allowed to call the API (comma-separated, no wildcards).
