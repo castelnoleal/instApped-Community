@@ -1,6 +1,8 @@
 name = "instapped-community-api"
 main = "src/index.js"
-compatibility_date = "2026-12-13"
+compatibility_date = "2026-12-12"
+workers_dev = true
+preview_urls = true
 
 [vars]
 GITHUB_OWNER = "castelnoleal"
