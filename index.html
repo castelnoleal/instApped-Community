@@ -180,6 +180,7 @@ main{min-width:0}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;padding:6px 8px}
 .form-error{color:var(--danger);background:var(--danger-bg);padding:10px 12px;border-radius:10px;font-size:14px}
 .auth-alt{text-align:center;margin-top:16px;font-size:15px}
+.g-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 18px}.g-wrap #gBtn{min-height:44px;display:flex;justify-content:center;width:100%}.or-line{display:flex;align-items:center;gap:10px;width:100%;color:var(--muted);font-size:13px}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
 .auth-alt button{border:0;background:none;color:var(--accent);font-weight:600;padding:0}
 
 /* Bottom nav (mobile) */
@@ -765,8 +766,8 @@ function settingsPage(){
  return head('Settings','Your profile, messages and ways to reach us.')+
  '<button class="card pad profile-card" data-go="profile">'+avatar(p,'lg')+'<div class="grow"><b>'+esc(p.display_name||'Your name')+'</b><span class="muted small">'+esc(user.email||'')+'</span>'+(isAdmin()?'<span class="pill warn" style="margin-top:6px">Admin</span>':'')+'</div><span class="muted small">Edit profile ›</span></button>'+
  '<div class="section-title">Account</div><div class="card menu">'+
- (user.email_verified?nav('tabindex="-1" aria-disabled="true"','mail','Email<small class="muted">'+esc(user.email||'')+'</small>','<span class="pill ok dot">Confirmed</span>'):nav('data-act="resendverify"','mail','Confirm your email<small class="muted">Send a new link to '+esc(user.email||'')+'</small>','<span class="pill warn">Not confirmed</span>'))+
- nav('data-act="chpw"','lock','Change password')+nav('data-act="signoutall"','logout','Sign out on all devices<small class="muted">Use this if you signed in on a device you no longer have</small>')+'</div>'+
+ (user.email_verified?nav('tabindex="-1" aria-disabled="true"','mail','Email<small class="muted">'+esc(user.email||'')+(user.google?' · Google sign-in':'')+'</small>','<span class="pill ok dot">Confirmed</span>'):nav('data-act="resendverify"','mail','Confirm your email<small class="muted">Send a new link to '+esc(user.email||'')+'</small>','<span class="pill warn">Not confirmed</span>'))+
+ (user.has_password===false?nav('data-act="addpw"','lock','Add a password<small class="muted">You sign in with Google. We\'ll email you a link to set one.</small>'):nav('data-act="chpw"','lock','Change password'))+nav('data-act="signoutall"','logout','Sign out on all devices<small class="muted">Use this if you signed in on a device you no longer have</small>')+'</div>'+
  '<div class="section-title">Community</div><div class="card menu">'+nav('data-act="inbox"','mail','Inbox',u?'<span class="badge">'+u+'</span>':'')+nav('data-act="pushtoggle"','megaphone','Notifications<small class="muted">'+(pushState==='ios'?'Add Community to your Home Screen to get them':'Announcements on this device')+'</small>','<span id="pushPill" class="pill'+(pushState==='on'?' ok dot':'')+'">'+pushLabel()+'</span>')+nav('data-go="top"','trophy','This week\'s highlights')+nav('data-go="premium"','bolt','Boost your apps','<span class="pill warn">Coming soon</span>')+(isAdmin()?nav('data-go="admin"','admin','Admin dashboard'):'')+'</div>'+
  '<div class="section-title">Help and feedback</div><div class="card menu">'+nav('data-act="sitefb"','chat','Send us feedback')+nav('data-act="help"','help','How it works')+nav('data-go="privacy"','lock','Privacy policy')+'</div>'+
  '<div class="section-title">Reach us</div><div class="card menu">'+ext(CONTACT.website,'globe','Website','instapped.com')+ext(CONTACT.facebook,'link','Facebook','facebook.com/instapped')+ext('mailto:'+CONTACT.email,'mail','Email',CONTACT.email)+'</div>'+
@@ -821,6 +822,7 @@ function authView(){
  const up=authMode==='signup';
  $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(up?'Join instApped Community':'Welcome back')+'</h1><p>'+(up?'Test apps, share yours, and get real feedback.':'Sign in to keep testing and sharing apps.')+'</p></div>'+
  (pendingImport()?'<div class="callout import-note"><b>Your instApped apps are ready</b><span>Sign in, or create an account if you\'re new here, to share them with testers.</span></div>':'')+'<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
+ '<div class="g-wrap hidden" id="gWrap"><div id="gBtn"></div><div class="or-line">or use your email</div></div>'+
  '<form class="form" id="authForm" novalidate>'+(up?'<div><label class="lbl" for="au-name">Your name</label><input class="field" id="au-name" name="name" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>':'')+
  '<div><label class="lbl" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="you@example.com"></div>'+
  '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div>'+(up?'<div class="hint">At least 8 characters.</div>':'')+'</div>'+
@@ -829,6 +831,7 @@ function authView(){
  '<div class="auth-alt">'+(up?'Already have an account? <button type="button" data-mode="signin">Sign in</button>':'New here? <button type="button" data-mode="signup">Create an account</button>')+'</div></div>'+
  '<p class="auth-alt"><a href="#/discover" style="color:var(--muted)">Browse apps without signing in</a> · <a href="#/privacy" style="color:var(--muted)">Privacy</a></p></div>';
  setTimeout(()=>$(up?'#au-name':'#au-email')?.focus(),50);
+ googleButton(up);
  $('#authForm').onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')||'').trim(),password=String(f.get('password')||''),err=$('#authErr'),btn=$('#authBtn');
   const fail=m=>{err.textContent=m;err.classList.remove('hidden')};err.classList.add('hidden');
@@ -842,6 +845,26 @@ function authView(){
  };
 }
 
+/* Continue with Google (Google Identity Services). Hidden when no client ID is set, and inside Android in-app browser views, where Google blocks its sign-in. */
+let authConfig=null,gisLoading=null;
+async function getAuthConfig(){if(authConfig)return authConfig;const r=await sb.get('auth/config');authConfig=r.error?{}:r.data;return authConfig}
+function loadGis(){if(window.google?.accounts?.id)return Promise.resolve();if(!gisLoading)gisLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gisLoading=null;no()};document.head.append(s)});return gisLoading}
+async function googleButton(up){
+ if(/; wv\)/.test(navigator.userAgent))return;
+ const cfg=await getAuthConfig();if(!cfg?.google_client_id)return;
+ try{await loadGis()}catch(e){return}
+ const slot=$('#gBtn'),wrap=$('#gWrap');if(!slot||!wrap||!window.google?.accounts?.id)return;
+ google.accounts.id.initialize({client_id:cfg.google_client_id,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true,context:up?'signup':'signin'});
+ const dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+ google.accounts.id.renderButton(slot,{type:'standard',theme:dark?'filled_black':'outline',size:'large',shape:'pill',text:up?'signup_with':'continue_with',logo_alignment:'center',width:Math.min(380,Math.max(220,wrap.clientWidth||320))});
+ wrap.classList.remove('hidden');
+}
+async function onGoogleCredential(resp){
+ const err=$('#authErr');if(err)err.classList.add('hidden');
+ const r=await sb.auth.signInWithGoogle(resp?.credential||'');
+ if(r.error||!r.data?.user){if(err){err.textContent=r.error?.message||'Something went wrong. Please try again.';err.classList.remove('hidden')}else toast(r.error?.message||'Something went wrong. Please try again.');return}
+ user=r.data.user;await refresh(true);toast(r.data.created?'Welcome to instApped Community':'Signed in');go(pendingImport()?'import':'discover');
+}
 function resetView(){
  const code=authLink?.kind==='reset'?authLink.code:'';
  $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(code?'Choose a new password':'Open your reset email')+'</h1><p>'+(code?'It needs at least 8 characters.':'This link has already been used. Open the newest reset email, or ask for a new link from the sign-in screen.')+'</p></div>'+
@@ -1098,10 +1121,11 @@ document.addEventListener('click',async e=>{
   case 'rmphoto':{el.disabled=true;const {error}=await sb.from('profiles').update({avatar_url:''}).eq('id',user.id);if(error){el.disabled=false;return toast(error.message)}toast('Photo removed');refresh();break}
   case 'forgot':forgotSheet();break;
   case 'chpw':passwordSheet();break;
+  case 'addpw':{el.disabled=true;const r=await sb.auth.resetPasswordForEmail(user.email);el.disabled=false;if(r.error)return toast(r.error.message);toast('Check '+user.email+' for a link to set your password.');break}
   case 'resendverify':{el.disabled=true;const r=await sb.auth.resendVerify();el.disabled=false;if(r.error)return toast(r.error.message);if(r.data?.already){user.email_verified=true;render();return toast('Your email is already confirmed')}toast('Link sent to '+user.email+'. It works for 24 hours.');break}
   case 'signoutall':{if(!confirm('Sign out on every device, including this one?'))return;const r=await sb.auth.signOutEverywhere();if(r.error)return toast(r.error.message);user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out on all devices');break}
   case 'pwtoggle':{const i=$('#'+(d.for||'au-pw'));i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Show':'Hide';break}
-  case 'signout':await sb.auth.signOut();user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out');break;
+  case 'signout':try{window.google?.accounts?.id?.disableAutoSelect()}catch{}await sb.auth.signOut();user=null;profile=null;members=[];await refresh(true);go('discover');toast('Signed out');break;
  }
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-maker][role="link"]')){e.preventDefault();go('maker',e.target.dataset.maker)}});
