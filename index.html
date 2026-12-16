@@ -180,7 +180,7 @@ main{min-width:0}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;padding:6px 8px}
 .form-error{color:var(--danger);background:var(--danger-bg);padding:10px 12px;border-radius:10px;font-size:14px}
 .auth-alt{text-align:center;margin-top:16px;font-size:15px}
-.g-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 18px}.g-wrap #gBtn{min-height:44px;display:flex;justify-content:center;width:100%}.or-line{display:flex;align-items:center;gap:10px;width:100%;color:var(--muted);font-size:13px}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+.g-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 18px}.g-btn{gap:10px;padding:12px 16px;background:var(--surface);color:var(--text);border-color:var(--line)}.g-btn:hover{filter:none;border-color:var(--muted)}.g-btn svg{width:20px;height:20px;flex:none}.or-line{display:flex;align-items:center;gap:10px;width:100%;color:var(--muted);font-size:13px}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
 .auth-alt button{border:0;background:none;color:var(--accent);font-weight:600;padding:0}
 
 /* Bottom nav (mobile) */
@@ -822,7 +822,7 @@ function authView(){
  const up=authMode==='signup';
  $('#app').innerHTML='<div class="auth"><div class="auth-head"><a href="#/discover" class="logo" aria-label="Back to Discover"><img src="./instapped-icon-256.png" alt=""></a><h1>'+(up?'Join instApped Community':'Welcome back')+'</h1><p>'+(up?'Test apps, share yours, and get real feedback.':'Sign in to keep testing and sharing apps.')+'</p></div>'+
  (pendingImport()?'<div class="callout import-note"><b>Your instApped apps are ready</b><span>Sign in, or create an account if you\'re new here, to share them with testers.</span></div>':'')+'<div class="card"><div class="seg" role="tablist"><button type="button" class="'+(up?'':'on')+'" data-mode="signin" role="tab" aria-selected="'+!up+'">Sign in</button><button type="button" class="'+(up?'on':'')+'" data-mode="signup" role="tab" aria-selected="'+up+'">Create account</button></div>'+
- '<div class="g-wrap hidden" id="gWrap"><div id="gBtn"></div><div class="or-line">or use your email</div></div>'+
+ '<div class="g-wrap hidden" id="gWrap"><button type="button" class="btn line block g-btn" id="gBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>'+(up?'Sign up with Google':'Continue with Google')+'</span></button><div class="or-line">or use your email</div></div>'+
  '<form class="form" id="authForm" novalidate>'+(up?'<div><label class="lbl" for="au-name">Your name</label><input class="field" id="au-name" name="name" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>':'')+
  '<div><label class="lbl" for="au-email">Email</label><input class="field" id="au-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="you@example.com"></div>'+
  '<div><label class="lbl" for="au-pw">Password</label><div class="pw"><input class="field" id="au-pw" name="password" type="password" required autocomplete="'+(up?'new-password':'current-password')+'"><button type="button" data-act="pwtoggle">Show</button></div>'+(up?'<div class="hint">At least 8 characters.</div>':'')+'</div>'+
@@ -849,20 +849,24 @@ function authView(){
 let authConfig=null,gisLoading=null;
 async function getAuthConfig(){if(authConfig)return authConfig;const r=await sb.get('auth/config');authConfig=r.error?{}:r.data;return authConfig}
 function loadGis(){if(window.google?.accounts?.id)return Promise.resolve();if(!gisLoading)gisLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gisLoading=null;no()};document.head.append(s)});return gisLoading}
+let gClient=null;
 async function googleButton(up){
  if(/; wv\)/.test(navigator.userAgent))return;
  const cfg=await getAuthConfig();if(!cfg?.google_client_id)return;
  try{await loadGis()}catch(e){return}
- const slot=$('#gBtn'),wrap=$('#gWrap');if(!slot||!wrap||!window.google?.accounts?.id)return;
- google.accounts.id.initialize({client_id:cfg.google_client_id,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true,context:up?'signup':'signin'});
- const dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
- google.accounts.id.renderButton(slot,{type:'standard',theme:dark?'filled_black':'outline',size:'large',shape:'pill',text:up?'signup_with':'continue_with',logo_alignment:'center',width:Math.min(380,Math.max(220,wrap.clientWidth||320))});
+ const btn=$('#gBtn'),wrap=$('#gWrap');if(!btn||!wrap||!window.google?.accounts?.oauth2)return;
+ // Set up now, so a tap opens Google's pop-up straight away (browsers block pop-ups that open after a wait).
+ gClient=google.accounts.oauth2.initTokenClient({client_id:cfg.google_client_id,scope:'openid email profile',prompt:'select_account',
+  callback:r=>{if(r&&r.access_token)onGoogleCredential({access_token:r.access_token});else googleBusy(false)},
+  error_callback:()=>googleBusy(false)});
+ btn.onclick=()=>{googleBusy(true);gClient.requestAccessToken()};
  wrap.classList.remove('hidden');
 }
+function googleBusy(on){const b=$('#gBtn');if(b)b.disabled=!!on}
 async function onGoogleCredential(resp){
  const err=$('#authErr');if(err)err.classList.add('hidden');
- const r=await sb.auth.signInWithGoogle(resp?.credential||'');
- if(r.error||!r.data?.user){if(err){err.textContent=r.error?.message||'Something went wrong. Please try again.';err.classList.remove('hidden')}else toast(r.error?.message||'Something went wrong. Please try again.');return}
+ const r=await sb.auth.signInWithGoogle(resp?.access_token?{access_token:resp.access_token}:{credential:resp?.credential||''});
+ if(r.error||!r.data?.user){googleBusy(false);if(err){err.textContent=r.error?.message||'Something went wrong. Please try again.';err.classList.remove('hidden')}else toast(r.error?.message||'Something went wrong. Please try again.');return}
  user=r.data.user;await refresh(true);toast(r.data.created?'Welcome to instApped Community':'Signed in');go(pendingImport()?'import':'discover');
 }
 function resetView(){
