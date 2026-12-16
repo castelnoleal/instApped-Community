@@ -33,7 +33,7 @@ EMAIL_FROM = "instApped Community <noreply@instapped.com>"
 # Links in those emails open the Community app here.
 PUBLIC_APP_URL = "https://instapped.com/community/"
 # Continue with Google: the Web client ID from Google Cloud (it is public, not a secret). Empty = the Google button stays hidden.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "439941982404-jgugu96fan5t5pl133cslrm7rprr1too.apps.googleusercontent.com"
 
 [[r2_buckets]]
 binding = "BUILDS"
