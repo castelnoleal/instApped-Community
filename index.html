@@ -635,6 +635,7 @@ function render(){
  if(name==='discover'||name==='app'){drawAppGrid();drawWeekly()}
  if(name==='top')drawTop();
  if(name==='maker')drawMaker(id);
+ if(name==='myapps')drawBuilderProjects();
  if(name==='app'&&id)openApp(id);
  if(name==='import'&&id){const x=pendingImport()?.apps.find(a=>a.pid===id);history.replaceState(null,'',location.pathname+location.search+'#/import');if(x&&!sharedFrom(x))appFormSheet(null,x)}
  window.scrollTo(0,stay?prevScroll:0);render.last=name;
@@ -745,7 +746,17 @@ function myAppsPage(){
  (list.length?'<div class="card">'+list.map(a=>{const fb=received.filter(f=>f.app_id===a.id).length,t=testers(a.id);return '<div class="row">'+appIcon(a)+'<div class="grow"><b>'+esc(a.name)+'</b><span class="muted small">'+plural(t,'tester')+' · '+fb+' feedback</span></div><div class="acts">'+(a.is_published?'<span class="pill ok dot">Live</span>':'<span class="pill">Draft</span>')+'<button class="btn sm line" data-fbview="'+esc(a.id)+'">'+icon('chat')+'Feedback'+(fb?' ('+fb+')':'')+'</button><button class="btn sm soft" data-edit="'+esc(a.id)+'">Edit</button></div></div>'}).join('')+'</div>'+
  '<button class="card pad boost-cta" data-go="premium">'+icon('bolt')+'<div class="grow"><b>Boost your apps</b><span class="muted small">Get to the top of Discover and into featured spots. Coming soon.</span></div><span class="pill warn">Soon</span></button>':
  '<div class="card empty">'+pkgArt('pack')+'<b>Share your first app</b>Add a listing with your app\'s links so other makers can test it and send feedback.<br><br><button class="btn" data-act="newapp">'+icon('plus')+'Add app</button></div>')+
+ '<div class="section-title">Apps you\'re designing</div><div id="builderBox"><div class="card empty">Loading your builder projects…</div></div>'+
  '<p class="hint">Built your app with instApped? In instApped, open Projects and tap Share on Community. Testers can then download it here.</p>';
+}
+/* Projects from the Create an App builder (instapped.com/builder). Only the member's own and shared projects are listed; drafts stay private. */
+async function drawBuilderProjects(){const box=$('#builderBox');if(!box)return;const {data,error}=await sb.get('builder/projects');if(!$('#builderBox'))return;
+ if(error){box.innerHTML='<div class="card empty">Your builder projects couldn\'t load right now.</div>';return}
+ const list=(data&&data.projects)||[];const B=location.origin+'/builder/';
+ if(!list.length){box.innerHTML='<div class="card empty">'+pkgArt('pack')+'<b>Design an app without code</b>Start from a template, a blank page or a description, then build a test APK and share it here.<br><br><a class="btn" href="'+esc(B)+'">Create an app</a></div>';return}
+ const st=b=>!b?'':b.status==='success'?'<span class="pill ok dot">Built</span>':b.status==='failed'?'<span class="pill bad">Build failed</span>':b.status==='replaced'?'':'<span class="pill warn">Building</span>';
+ const who=x=>x.role==='owner'?(x.shared?'Shared':'Private'):(x.role==='editor'?'You can edit':'You can view')+(x.owner_name?' · by '+esc(x.owner_name):'');
+ box.innerHTML='<div class="card">'+list.slice(0,12).map(x=>{const c=/^#[0-9a-f]{6}$/i.test(x.app&&x.app.color||'')?x.app.color:'#3157D5';return '<div class="row"><div class="app-icon" style="background:'+c+';color:#fff;display:grid;place-items:center;font-weight:700">'+esc(String(x.name||'A').trim().charAt(0).toUpperCase()||'A')+'</div><div class="grow"><b>'+esc(x.name||'Untitled')+'</b><span class="muted small">'+(x.app&&x.app.versionName?'v'+esc(x.app.versionName)+' · ':'')+who(x)+'</span></div><div class="acts">'+st(x.last_build)+'<a class="btn sm line" href="'+esc(B+'#/p/'+x.id)+'">Open</a></div></div>'}).join('')+'</div><a class="btn sm soft" href="'+esc(B)+'" style="margin-top:10px">'+icon('plus')+'Create an app</a>';
 }
 
 function requestsPage(){
