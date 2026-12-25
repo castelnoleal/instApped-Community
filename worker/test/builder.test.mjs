@@ -188,3 +188,43 @@ test("deleting a project removes its record, content and versions", async () => 
 test("builder records aren't readable through the generic table API", async () => {
   assert.equal((await call("db/builder_projects", { token: A })).status, 404);
 });
+
+test("imported HTML projects keep their kind on the dashboard", async () => {
+  const p = { name: "My site", kind: "html", app: { name: "My site" }, pages: [{ id: "index.html", title: "Home" }], files: { "index.html": { type: "text/html", text: "<h1>Hi</h1>" } } };
+  const r = await call("builder/projects", { method: "POST", token: A, body: { project: p } });
+  assert.equal(r.status, 200);
+  await call("builder/projects", { method: "POST", token: A, body: { project: project("Classic") } });
+  const list = await call("builder/projects", { token: A });
+  const row = list.json.projects.find((x) => x.id === r.json.id);
+  assert.equal(row.kind, "html");
+  const other = list.json.projects.find((x) => x.kind === "builder");
+  assert.ok(other, "older builder projects read as builder");
+  const g = await call("builder/projects/" + r.json.id, { token: A });
+  assert.equal(g.json.project.files["index.html"].text, "<h1>Hi</h1>");
+});
+
+test("hand-off to the instApped app: signed-in only, opened by its code from create.instapped.com, and it lapses", async () => {
+  const no = await call("builder/handoff", { method: "POST", body: { html: "<p>x</p>" } });
+  assert.equal(no.status, 401);
+  const r = await call("builder/handoff", { method: "POST", token: A, body: { html: "<!doctype html><h1>Shop</h1>", app: { name: "Shop", packageName: "com.test.shop", versionName: "1.2.0", versionCode: 7, icon: "javascript:alert(1)" } } });
+  assert.equal(r.status, 200);
+  assert.match(r.json.code, /^[A-Za-z0-9_-]{32}$/);
+  // The app's page reads it without signing in, from create.instapped.com.
+  const res = await worker.fetch(new Request("https://instapped.com/community/api/builder/handoff/" + r.json.code, { headers: { origin: "https://create.instapped.com" } }), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), "https://create.instapped.com");
+  const j = await res.json();
+  assert.equal(j.html, "<!doctype html><h1>Shop</h1>");
+  assert.equal(j.app.versionCode, 7);
+  assert.equal(j.app.icon, "", "only image data is passed on as the icon");
+  // Other sites can't read it from a browser.
+  const evil = await worker.fetch(new Request("https://instapped.com/community/api/builder/handoff/" + r.json.code, { headers: { origin: "https://evil.example" } }), env);
+  assert.notEqual(evil.headers.get("access-control-allow-origin"), "https://evil.example");
+  // Wrong codes and lapsed codes are refused.
+  assert.equal((await call("builder/handoff/" + "x".repeat(32))).status, 404);
+  assert.equal((await call("builder/handoff/short")).status, 404);
+  const key = "builder/handoff/" + r.json.code + ".json";
+  const realNow = Date.now; Date.now = () => realNow() + 31 * 60 * 1000;
+  try { assert.equal((await call("builder/handoff/" + r.json.code)).status, 404); } finally { Date.now = realNow; }
+  assert.equal(r2.m.has(key), false, "a lapsed hand-off is deleted");
+});

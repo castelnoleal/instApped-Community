@@ -25,12 +25,15 @@ const MAX_AI_INPUT = 400_000;
 
 export async function builderRoute(path, req, env, user, H) {
   const { json, fail } = H;
+  // The instApped app opens a hand-off by its code, before anyone signs in there.
+  if (path.startsWith("builder/handoff/") && req.method === "GET") return readHandoff(path.slice(16), env, H);
   if (!user) return fail("Sign in to use your instApped account in the builder.", 401);
   if (!env.BUILDS) return fail("Saving projects isn't available right now.", 503);
   const method = req.method;
   const parts = path.split("/").slice(1); // after "builder"
 
   try {
+    if (parts[0] === "handoff" && parts.length === 1 && method === "POST") return createHandoff(req, env, user, H);
     if (parts[0] === "projects") {
       if (parts.length === 1 && method === "GET") return json({ projects: await listProjects(env, user, H) }, 200, { "cache-control": "no-store" });
       if (parts.length === 1 && method === "POST") return createProject(req, env, user, H);
@@ -92,6 +95,35 @@ function publicMeta(meta, role) {
   return m;
 }
 
+/* ---------- hand-off to the instApped app ----------
+   The builder in a phone's browser sends the finished app here; the instApped app then opens it by its code
+   and carries on there (build, sign, publish). The code is a long random secret that lapses after 30 minutes. */
+const HANDOFF_TTL = 30 * 60 * 1000;
+const HANDOFF_MAX = 15_000_000;
+const HANDOFF_RE = /^[A-Za-z0-9_-]{32}$/;
+async function createHandoff(req, env, user, H) {
+  if (await H.tooMany(env, "handoff:" + user.id)) return H.fail("Too many hand-offs at once. Try again in a minute.", 429);
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b.html !== "string" || !b.html.trim()) return H.fail("There's no app to send.");
+  const a = b.app && typeof b.app === "object" ? b.app : {};
+  const icon = typeof a.icon === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.icon) && a.icon.length < 1_500_000 ? a.icon : "";
+  const app = { name: String(a.name || "My app").slice(0, 30), packageName: /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(a.packageName || "")) ? String(a.packageName).slice(0, 150) : "", versionName: String(a.versionName || "1.0.0").slice(0, 20), versionCode: Math.max(1, Math.min(2100000000, Math.floor(Number(a.versionCode) || 1))), icon };
+  const doc = { html: b.html, app, project_id: PID_RE.test(String(b.project_id || "")) ? b.project_id : "", by: user.id, at: H.now(), exp: Date.now() + HANDOFF_TTL };
+  if (JSON.stringify(doc).length > HANDOFF_MAX) return H.fail("This app is too large to send to the instApped app. Download the HTML file instead.", 413);
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await env.BUILDS.put("builder/handoff/" + code + ".json", await H.seal(env, doc), { customMetadata: { exp: String(doc.exp) } });
+  return H.json({ code, expires_at: new Date(doc.exp).toISOString() });
+}
+async function readHandoff(code, env, H) {
+  if (!env.BUILDS || !HANDOFF_RE.test(code)) return H.fail("This link has expired. Send the app from the builder again.", 404);
+  const o = await env.BUILDS.get("builder/handoff/" + code + ".json");
+  if (!o) return H.fail("This link has expired. Send the app from the builder again.", 404);
+  const doc = await H.unseal(env, await o.text());
+  if (!doc || !(doc.exp > Date.now())) { await env.BUILDS.delete("builder/handoff/" + code + ".json"); return H.fail("This link has expired. Send the app from the builder again.", 404); }
+  return H.json({ html: doc.html, app: doc.app, expires_at: new Date(doc.exp).toISOString() }, 200, { "cache-control": "no-store" });
+}
+
 /* ---------- storage ---------- */
 const curKey = pid => `builder/projects/${pid}/current.json`;
 const verPrefix = pid => `builder/projects/${pid}/versions/`;
@@ -123,7 +155,7 @@ async function listProjects(env, user, H) {
     let saved_at = m.updated_at;
     try { const h = await env.BUILDS.head(curKey(m.id)); if (h && h.customMetadata && h.customMetadata.saved_at) saved_at = h.customMetadata.saved_at; } catch (e) {}
     const last = (m.builds || []).slice(-1)[0] || null;
-    return { id: m.id, name: m.name, role, owner_name: m.owner_name || "", visibility: m.visibility || "private", app: m.app || {}, updated_at: saved_at, last_build: last, shared: (m.collaborators || []).length > 0 || m.visibility === "members" };
+    return { id: m.id, name: m.name, kind: m.kind || "builder", template: m.template || "", role, owner_name: m.owner_name || "", visibility: m.visibility || "private", app: m.app || {}, updated_at: saved_at, last_build: last, shared: (m.collaborators || []).length > 0 || m.visibility === "members" };
   }));
   return out.sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
 }
@@ -139,7 +171,7 @@ async function createProject(req, env, user, H) {
   if (all.some(m => m.id === pid)) pid = "prj_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   p.id = pid;
   const at = H.now();
-  const meta = { id: pid, owner_id: user.id, owner_name: nameOf(user), name: String(p.name || (p.app && p.app.name) || "My app").slice(0, 80), template: String(p.template || "").slice(0, 40), visibility: "private", collaborators: [], builds: [], app: appSummary(p), created_at: at, updated_at: at };
+  const meta = { id: pid, owner_id: user.id, owner_name: nameOf(user), name: String(p.name || (p.app && p.app.name) || "My app").slice(0, 80), template: String(p.template || "").slice(0, 40), kind: p.kind === "html" ? "html" : "builder", visibility: "private", collaborators: [], builds: [], app: appSummary(p), created_at: at, updated_at: at };
   await H.writeRecord(env, "builder_projects", meta);
   await writeCurrent(env, pid, { rev: 1, saved_at: at, saved_by: user.id, saved_by_name: nameOf(user), project: p }, H);
   return H.json({ project: publicMeta(meta, "owner"), rev: 1, id: pid });
