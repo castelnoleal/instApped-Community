@@ -99,16 +99,18 @@ function publicMeta(meta, role) {
    The builder in a phone's browser sends the finished app here; the instApped app then opens it by its code
    and carries on there (build, sign, publish). The code is a long random secret that lapses after 30 minutes. */
 const HANDOFF_TTL = 30 * 60 * 1000;
-const HANDOFF_MAX = 15_000_000;
+const HANDOFF_MAX = 16_000_000;
 const HANDOFF_RE = /^[A-Za-z0-9_-]{32}$/;
 async function createHandoff(req, env, user, H) {
   if (await H.tooMany(env, "handoff:" + user.id)) return H.fail("Too many hand-offs at once. Try again in a minute.", 429);
   const b = await req.json().catch(() => null);
-  if (!b || typeof b.html !== "string" || !b.html.trim()) return H.fail("There's no app to send.");
+  // One HTML file (builder apps), or a ZIP of a whole site (imported sites), as base64.
+  const zip = b && typeof b.zip === "string" && /^[A-Za-z0-9+/=]+$/.test(b.zip) && b.zip.startsWith("UEsD") ? b.zip : "";
+  if (!b || (!zip && (typeof b.html !== "string" || !b.html.trim()))) return H.fail("There's no app to send.");
   const a = b.app && typeof b.app === "object" ? b.app : {};
   const icon = typeof a.icon === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.icon) && a.icon.length < 1_500_000 ? a.icon : "";
   const app = { name: String(a.name || "My app").slice(0, 30), packageName: /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(a.packageName || "")) ? String(a.packageName).slice(0, 150) : "", versionName: String(a.versionName || "1.0.0").slice(0, 20), versionCode: Math.max(1, Math.min(2100000000, Math.floor(Number(a.versionCode) || 1))), icon };
-  const doc = { html: b.html, app, project_id: PID_RE.test(String(b.project_id || "")) ? b.project_id : "", by: user.id, at: H.now(), exp: Date.now() + HANDOFF_TTL };
+  const doc = { html: zip ? "" : b.html, zip, app, project_id: PID_RE.test(String(b.project_id || "")) ? b.project_id : "", by: user.id, at: H.now(), exp: Date.now() + HANDOFF_TTL };
   if (JSON.stringify(doc).length > HANDOFF_MAX) return H.fail("This app is too large to send to the instApped app. Download the HTML file instead.", 413);
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -121,7 +123,7 @@ async function readHandoff(code, env, H) {
   if (!o) return H.fail("This link has expired. Send the app from the builder again.", 404);
   const doc = await H.unseal(env, await o.text());
   if (!doc || !(doc.exp > Date.now())) { await env.BUILDS.delete("builder/handoff/" + code + ".json"); return H.fail("This link has expired. Send the app from the builder again.", 404); }
-  return H.json({ html: doc.html, app: doc.app, expires_at: new Date(doc.exp).toISOString() }, 200, { "cache-control": "no-store" });
+  return H.json({ html: doc.html || "", zip: doc.zip || "", app: doc.app, expires_at: new Date(doc.exp).toISOString() }, 200, { "cache-control": "no-store" });
 }
 
 /* ---------- storage ---------- */

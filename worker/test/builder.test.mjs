@@ -227,4 +227,10 @@ test("hand-off to the instApped app: signed-in only, opened by its code from cre
   const realNow = Date.now; Date.now = () => realNow() + 31 * 60 * 1000;
   try { assert.equal((await call("builder/handoff/" + r.json.code)).status, 404); } finally { Date.now = realNow; }
   assert.equal(r2.m.has(key), false, "a lapsed hand-off is deleted");
+  // An imported site goes as a ZIP; anything that isn't a ZIP is refused.
+  const z = await call("builder/handoff", { method: "POST", token: A, body: { zip: "UEsDBBQAAAAA", app: { name: "Site" } } });
+  assert.equal(z.status, 200);
+  const zj = await call("builder/handoff/" + z.json.code);
+  assert.equal(zj.json.zip, "UEsDBBQAAAAA"); assert.equal(zj.json.html, "");
+  assert.equal((await call("builder/handoff", { method: "POST", token: A, body: { zip: "PGh0bWw+" } })).status, 400);
 });
