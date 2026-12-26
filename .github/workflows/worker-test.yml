@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: "22"
       - name: Check Worker JavaScript
-        run: node --check worker/src/index.js && node --check worker/src/builder.js
+        run: node --check worker/src/index.js && node --check worker/src/builder.js && node --check worker/src/mcp.js
       - name: Builder API (projects, sharing, versions, builds, Community, AI keys)
         run: node --test worker/test/builder.test.mjs
+      - name: instApped connector (OAuth sign-in and MCP tools for Claude and ChatGPT)
+        run: node --test worker/test/connector.test.mjs
