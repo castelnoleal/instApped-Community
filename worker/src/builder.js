@@ -43,6 +43,13 @@ export async function builderRoute(path, req, env, user, H) {
       const role = roleFor(meta, user);
       if (!meta || !role) return fail("That project wasn't found, or it isn't shared with you.", 404);
       const rest = parts.slice(2);
+      // The builder asks this every few seconds while a project is open, to show changes made elsewhere
+      // (another person, or Claude or ChatGPT through the instApped connector) without loading the whole project.
+      if (rest.length === 1 && rest[0] === "rev" && method === "GET") {
+        const h = await env.BUILDS.head(curKey(pid));
+        const md = (h && h.customMetadata) || {};
+        return json({ rev: Number(md.rev) || 0, saved_at: md.saved_at || "", saved_by_name: md.by || "" }, 200, { "cache-control": "no-store" });
+      }
       if (!rest.length) {
         if (method === "GET") return getProject(env, meta, role, user, H);
         if (method === "PUT") return saveProject(req, env, meta, role, user, H);
@@ -135,7 +142,7 @@ async function readCurrent(env, pid, H) {
   return H.unseal(env, await o.text());
 }
 async function writeCurrent(env, pid, doc, H) {
-  await env.BUILDS.put(curKey(pid), await H.seal(env, doc), { customMetadata: { rev: String(doc.rev), saved_at: doc.saved_at } });
+  await env.BUILDS.put(curKey(pid), await H.seal(env, doc), { customMetadata: { rev: String(doc.rev), saved_at: doc.saved_at, by: String(doc.saved_by_name || "").slice(0, 60) } });
 }
 function checkProject(p) {
   if (!p || typeof p !== "object" || Array.isArray(p)) return "The project couldn't be read.";
@@ -496,3 +503,6 @@ function providerError(label, status, j, H) {
   if (status === 404 || /model/i.test(msg)) return H.fail(label + " doesn't offer that model to your account. Choose another model.", 400);
   return H.fail(label + " returned an error (" + status + "). Try again in a minute.", 502);
 }
+
+/* The instApped connector (mcp.js) works on projects with the same storage and the same access rules. */
+export const builderStore = { PID_RE, roleFor, canEdit, nameOf, readCurrent, writeCurrent, snapshot, listVersions, listProjects, appSummary, checkProject };

@@ -7,8 +7,12 @@ workers_dev = true
 preview_urls = true
 
 # Serve the Community app and its API at instapped.com/community (app from Cloudflare Pages, API under /community/api).
+# The instApped connector (Claude and ChatGPT) also answers the OAuth discovery addresses at the site's root.
 routes = [
-  { pattern = "instapped.com/community*", zone_name = "instapped.com" }
+  { pattern = "instapped.com/community*", zone_name = "instapped.com" },
+  { pattern = "instapped.com/.well-known/oauth-authorization-server*", zone_name = "instapped.com" },
+  { pattern = "instapped.com/.well-known/oauth-protected-resource*", zone_name = "instapped.com" },
+  { pattern = "instapped.com/.well-known/openid-configuration/community*", zone_name = "instapped.com" }
 ]
 
 [vars]
