@@ -1,6 +1,6 @@
 import {connectPage} from './aster-connect.js';
 import {builderRoute} from './builder.js';
-import {connectorRoute,isConnectorPath} from './mcp.js';
+import {connectorRoute,isConnectorPath,asterBuilderTool} from './mcp.js';
 /**
  * instApped Community API — GitHub-backed encrypted JSON store.
  * Deploy as a Cloudflare Worker. Never expose GitHub or encryption secrets to browsers.
@@ -161,16 +161,21 @@ async function pushRoute(path,req,env,user){
  return fail("Route not found",404);
 }
 async function api(req,env,base=""){const u=new URL(req.url),path=u.pathname.replace(/^\/api\/?/,"");const method=req.method;
- if(path==="aster/account"&&method==="POST"){
+ if((path==="aster/account"||path==="aster/tools")&&method==="POST"){
    const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
-   const grant=await verify(env,token,"aster-read-projects");
+   const builderGrant=await verify(env,token,"aster-builder");
+   const grant=builderGrant||await verify(env,token,"aster-read-projects");
    if(!grant)return fail("Connect your instApped account again.",401);
-   const {verifier}=await req.json().catch(()=>({}));
+   const {verifier,name,args}=await req.json().catch(()=>({}));
    if(typeof verifier!=="string"||!(/^[a-f0-9]{64}$/).test(verifier)||await sha256hex(verifier)!==grant.challenge)return fail("This grant belongs to another connection.",403);
    const profile=await readRecord(env,"profiles",grant.sub);
    if(!profile||(profile.token_v||0)!==grant.v)return fail("Connection expired.",401);
+   if(path==="aster/tools"){
+     if(!builderGrant||!["read","write"].includes(builderGrant.access))return fail("Reconnect Aster and allow builder access.",403);
+     return asterBuilderTool(name,args,builderGrant.access,{req,env,H:{readRecord,writeRecord,listRecords,seal,unseal,now},user:{...profile,role:"member"},via:"Aster"});
+   }
    const apps=(await listRecords(env,"apps")).filter(a=>a.owner_id===profile.id).map(a=>({id:a.id,name:a.name}));
-   return json({name:profile.display_name||profile.username||"Community member",apps},200,{"cache-control":"no-store"});
+   return json({name:profile.display_name||profile.username||"Community member",apps,builderAccess:builderGrant?.access||null},200,{"cache-control":"no-store"});
  }
  if(path==="health"&&method==="GET")return json({ok:true});
  if(path==="auth/signup"&&method==="POST"){const {email,password,display_name}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email))return fail("Use a valid email address.");{const bad=pwProblem(password);if(bad)return fail(bad)}if(await tooMany(env,"signup-ip:"+clientIp(req)))return fail(SLOW,429);if(await findProfileByEmail(env,email))return fail("An account with this email already exists.",409);const uid=id(),salt=b64(crypto.getRandomValues(new Uint8Array(16))),ph=await hashPassword(password,salt);const p={id:uid,email:email.toLowerCase(),display_name:display_name||email.split("@")[0],username:null,bio:"",website_url:"",password_salt:salt,password_hash:ph,email_verified:false,token_v:0,verify_sent_at:mailReady(env)?now():"",created_at:now()};await writeRecord(env,"profiles",p);await writeRecord(env,"email_index",{id:await emailKey(env,p.email),user_id:uid});let verify_sent=false;try{verify_sent=await sendVerify(env,p)}catch(e){console.error("verify email failed",e)}const token=await sessionToken(env,uid);return json({user:authUser(p),session:{access_token:token},verify_sent})}
@@ -191,8 +196,9 @@ async function api(req,env,base=""){const u=new URL(req.url),path=u.pathname.rep
  const user=await currentUser(req,env);
  if(path==="aster/authorize"&&method==="POST"){
    if(!user)return fail("Sign in required",401);
-   const {challenge}=await req.json().catch(()=>({}));if(!/^[a-f0-9]{64}$/.test(String(challenge)))return fail("Invalid request.");
-   const grant=await sign(env,{typ:"aster-read-projects",sub:user.id,v:user.token_v||0,challenge,exp:Math.floor(Date.now()/1000)+604800});
+   const {challenge,builder_access}=await req.json().catch(()=>({}));if(!/^[a-f0-9]{64}$/.test(String(challenge)))return fail("Invalid request.");
+   const access=["read","write"].includes(builder_access)?builder_access:null;
+    const grant=await sign(env,{typ:access?"aster-builder":"aster-read-projects",...(access?{access}:{}),sub:user.id,v:user.token_v||0,challenge,exp:Math.floor(Date.now()/1000)+604800});
    return json({grant,name:user.display_name||"Community member"},200,{"cache-control":"no-store"});
  }
  if(["push/subscribe","push/unsubscribe","push/fanout"].includes(path)&&method==="POST")return pushRoute(path,req,env,user);

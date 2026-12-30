@@ -204,3 +204,29 @@ test("Disconnect all ends every connection", async () => {
   const still = await api("builder/projects", { token: A });
   assert.equal(still.status, 200, "the person stays signed in to the builder");
 });
+
+test("Aster grants require device verifier, explicit write scope, and project role", async () => {
+  const verifier="a".repeat(64), challenge=createHash("sha256").update(verifier).digest("hex");
+  const grantFor=async (token, builder_access)=>(await api("aster/authorize",{method:"POST",token,body:{challenge,builder_access}})).json.grant;
+  const invoke=(token,name,args={},v=verifier)=>api("aster/tools",{method:"POST",token,body:{verifier:v,name,args}});
+  const legacy=await grantFor(A, null);
+  assert.equal((await invoke(legacy,"list_projects")).status,403);
+  const read=await grantFor(A, "read");
+  assert.equal((await invoke(read,"list_projects",{},"b".repeat(64))).status,403);
+  assert.equal((await invoke(read,"list_projects")).status,200);
+  assert.equal((await invoke(read,"edit_file",{project_id:htmlPid})).status,403);
+  const write=await grantFor(A,"write");
+  assert.equal((await invoke(write,"publish",{project_id:htmlPid})).status,403);
+  const other=await grantFor(B,"write");
+  assert.equal((await invoke(other,"get_project",{project_id:htmlPid})).json.isError,true);
+  const file=await invoke(write,"read_file",{project_id:htmlPid,path:"index.html"});
+  assert.equal(file.status,200);
+  const old=file.json.content[0].text;
+  const newText=old.replace("</body>","<p>Aster verified edit</p></body>");
+  assert.notEqual(old,newText);
+  const res=await invoke(write,"edit_file",{project_id:htmlPid,path:"index.html",old_text:old,new_text:newText});
+  assert.equal(res.status,200);
+  assert.notEqual(res.json.isError,true);
+  const updated=await invoke(write,"read_file",{project_id:htmlPid,path:"index.html"});
+  assert.match(updated.json.content[0].text,/Aster verified edit/);
+});

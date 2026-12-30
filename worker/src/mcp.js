@@ -252,7 +252,7 @@ async function openProject(env, H, user, pid, needEdit) {
 async function saveProject(env, H, user, via, o, project) {
   const list = await B.listVersions(env, o.meta.id).catch(() => []);
   const last = list[0];
-  if (!last || Date.now() - Date.parse(last.at || 0) > SNAPSHOT_GAP) await B.snapshot(env, o.meta.id, user, ("Before changes from " + via).slice(0, 80), H);
+  if (via === 'Aster' || !last || Date.now() - Date.parse(last.at || 0) > SNAPSHOT_GAP) await B.snapshot(env, o.meta.id, user, ("Before changes from " + via).slice(0, 80), H);
   const fresh = await B.readCurrent(env, o.meta.id, H);
   if (fresh && fresh.rev !== o.cur.rev) throw new ToolError("The project was just saved somewhere else, maybe in the builder. Read it again, then make the change.");
   project.id = o.meta.id;
@@ -424,4 +424,21 @@ export async function connectorRoute(req, env, H) {
     return oauthError("server_error", "Something went wrong. Try again.", 500);
   }
   return out({ error: "not_found" }, 404);
+}
+
+/** The native Aster grant is intentionally distinct from MCP OAuth tokens.
+ * The caller verifies its device-bound verifier and scope before dispatch.
+ */
+export async function asterBuilderTool(name, args, access, ctx) {
+  const read = ["list_projects","get_project","read_file","read_page"];
+  const write = ["edit_file","write_file","update_page","create_project"];
+  if (!read.includes(name) && !(access === "write" && write.includes(name))) {
+    return out({error:"This Aster connection does not permit that action."},403);
+  }
+  try {
+    return out(await callTool(name,args,ctx));
+  } catch(e) {
+    if (e instanceof ToolError) return out(textResult(e.message,true));
+    return out({error:"Builder operation failed."},500);
+  }
 }
