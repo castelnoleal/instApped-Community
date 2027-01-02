@@ -1,0 +1,19 @@
+name: Connector live check (temporary)
+on: push
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/connector-live-check'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Live sign-in page recognizes Claude and ChatGPT
+        run: |
+          CH=$(printf 'a%.0s' $(seq 43))
+          enc() { python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=''))" "$1"; }
+          show() { curl -sS -m 30 "https://instapped.com/community/oauth/authorize?response_type=code&client_id=$(enc "$1")&redirect_uri=$(enc "$2")&code_challenge=$CH&code_challenge_method=S256" | grep -o '<h1>[^<]*</h1>\|class="bad">[^<]*' | head -2; }
+          echo "Claude:"; show https://claude.ai/oauth/mcp-oauth-client-metadata https://claude.ai/api/mcp/auth_callback
+          echo "ChatGPT-shaped:"; show https://chatgpt.com/oauth/livecheck/client-metadata.json https://chatgpt.com/connector_platform_oauth_redirect
+          echo "Evil return address:"; show https://chatgpt.com/oauth/livecheck/client-metadata.json https://evil.example/cb
+          echo "Claude metadata from a runner:"; curl -sS -m 20 -o /dev/null -w '%{http_code}\n' https://claude.ai/oauth/mcp-oauth-client-metadata
+          echo "OAuth metadata:"; curl -sS -m 20 https://instapped.com/.well-known/oauth-authorization-server/community | head -c 400; echo
