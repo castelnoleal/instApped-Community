@@ -1,0 +1,57 @@
+name: Aster live integration smoke test
+on:
+  push:
+    branches: ['verify/aster-live-20270103']
+permissions:
+  contents: read
+jobs:
+  public-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed Aster routes and authentication gates (no writes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, time
+          base = 'https://instapped.com'
+          def request(path, method='GET', body=None, token=None):
+              headers = {'User-Agent':'instApped-Deployment-Smoke/1.0','Cache-Control':'no-cache'}
+              if body is not None:
+                  headers['Content-Type']='application/json'
+              if token:
+                  headers['Authorization']='Bearer '+token
+              req = urllib.request.Request(base+path, data=json.dumps(body).encode() if body is not None else None, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      return r.status,r.read().decode()
+              except urllib.error.HTTPError as e:
+                  return e.code,e.read().decode()
+          for attempt in range(3):
+              status, body = request('/community/api/health')
+              if status == 200:
+                  break
+              time.sleep(5)
+          assert status == 200 and json.loads(body).get('ok') is True, 'Worker health failed'
+          print('PASS: Worker health, HTTP 200')
+          status, body = request('/community/aster-connect')
+          assert status == 200 and all(x in body for x in ['Connect Aster','Allow project access','Also allow project changes','builder_access']), 'Aster consent page is missing grant controls'
+          print('PASS: live Aster consent page and separate read/write options')
+          status, body = request('/community/api/auth/config')
+          assert status == 200 and json.loads(body).get('google_client_id'), 'Google auth config missing'
+          print('PASS: Google sign-in configuration present')
+          status, body = request('/community/api/auth/session')
+          assert status == 200 and json.loads(body).get('user') is None, 'Anonymous session response unexpected'
+          print('PASS: anonymous user has no session')
+          for endpoint, payload in [('account', {'verifier':'0'*64}), ('tools', {'verifier':'0'*64,'name':'list_projects','args':{}})]:
+              for token in (None, 'invalid-smoke-token'):
+                  status, body = request('/community/api/aster/'+endpoint,'POST',payload,token)
+                  assert status == 401 and 'Connect your instApped account again' in body, 'Aster '+endpoint+' did not reject unauthenticated access'
+              print('PASS: Aster '+endpoint+' rejects missing and invalid grants, HTTP 401')
+          status, body = request('/community/api/aster/authorize','POST',{'challenge':'0'*64,'builder_access':'write'})
+          assert status == 401 and 'Sign in required' in body, 'Unauthorized write grant was not rejected'
+          print('PASS: authorization requires signed-in account, HTTP 401')
+          status, body = request('/.well-known/oauth-authorization-server/community')
+          assert status == 200 and 'authorization_endpoint' in json.loads(body), 'OAuth discovery unavailable'
+          print('PASS: existing OAuth discovery, HTTP 200')
+          PY
