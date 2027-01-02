@@ -85,6 +85,29 @@ async function register(req, env, H) {
   const client_id = "iac_" + (await H.sign(env, { typ: "mcp-client", r, n, exp: nowSec() + 10 * 365 * 24 * 3600 }));
   return out({ client_id, client_id_issued_at: nowSec(), client_name: n, redirect_uris: r, token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] }, 201);
 }
+/* Well-known AI apps that describe themselves with a client ID metadata document. If their document
+ * can't be read from here (their site can turn away requests from a server), they're still known by
+ * the address of the document, and their return address must then be on that same site. */
+const KNOWN_APPS = { "claude.ai": "Claude", "chatgpt.com": "ChatGPT" };
+const metaCache = new Map();
+const META_TTL = 5 * 60 * 1000;
+async function readClientMetadata(id) {
+  const hit = metaCache.get(id);
+  if (hit && hit.until > Date.now()) return hit.doc;
+  let doc = null;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+    // Cloudflare Workers only take redirect "follow" or "manual" ("error" throws), so take "manual" and refuse any redirect.
+    const r = await fetch(id, { headers: { accept: "application/json", "user-agent": "instApped-connector/1.0 (+https://instapped.com/builder/)" }, redirect: "manual", signal: ctl.signal });
+    clearTimeout(t);
+    if (r.status === 200) {
+      const text = await r.text();
+      if (text.length <= 20000) doc = JSON.parse(text);
+    }
+  } catch { doc = null; }
+  if (doc && typeof doc === "object") { metaCache.set(id, { doc, until: Date.now() + META_TTL }); if (metaCache.size > 200) metaCache.delete(metaCache.keys().next().value); }
+  return doc && typeof doc === "object" ? doc : null;
+}
 async function resolveClient(env, H, clientId) {
   const id = String(clientId || "");
   if (id.startsWith("iac_")) {
@@ -93,23 +116,28 @@ async function resolveClient(env, H, clientId) {
   }
   if (/^https:\/\/[^\s]+$/.test(id) && id.length <= 500) {
     // A client ID metadata document: the client ID is the address of a JSON file that describes the client.
-    try {
-      const u = new URL(id);
-      if (!u.pathname || u.pathname === "/" || u.hash) return null;
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(id, { headers: { accept: "application/json" }, redirect: "error", signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) return null;
-      const text = await r.text(); if (text.length > 20000) return null;
-      const d = JSON.parse(text);
-      if (!d || d.client_id !== id || !Array.isArray(d.redirect_uris)) return null;
+    let u;
+    try { u = new URL(id); } catch { return null; }
+    if (!u.pathname || u.pathname === "/" || u.hash || u.username || u.password) return null;
+    const d = await readClientMetadata(id);
+    if (d) {
+      if (d.client_id !== id || !Array.isArray(d.redirect_uris)) return null;
       const redirects = d.redirect_uris.map(String).filter(okRedirect).slice(0, 10);
       if (!redirects.length) return null;
       const name = String(d.client_name || u.hostname).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60) || u.hostname;
       return { id, name, redirects };
-    } catch { return null; }
+    }
+    const known = KNOWN_APPS[u.hostname];
+    if (known && !u.port) return { id, name: known, redirects: [], sameSite: u.origin };
   }
   return null;
+}
+/** Whether a return address belongs to this client. */
+function allowsRedirect(client, uri) {
+  const s = String(uri || "");
+  if (client.redirects.includes(s)) return true;
+  if (!client.sameSite || !okRedirect(s)) return false;
+  try { const x = new URL(s); return x.origin === client.sameSite && !x.username && !x.password; } catch { return false; }
 }
 
 /* ---------- sign-in page ---------- */
@@ -129,7 +157,7 @@ async function authorizePage(req, env, H) {
   const client = await resolveClient(env, H, q.get("client_id"));
   if (!client) return errorPage("The app asking to connect couldn't be identified.");
   const redirect = q.get("redirect_uri") || (client.redirects.length === 1 ? client.redirects[0] : "");
-  if (!client.redirects.includes(redirect)) return errorPage("The app's return address doesn't match how it registered.");
+  if (!redirect || !allowsRedirect(client, redirect)) return errorPage("The app's return address doesn't match how it registered.");
   const state = q.get("state") || "";
   const back = (params) => { const u = new URL(redirect); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); if (state) u.searchParams.set("state", state); return u.toString(); };
   if (q.get("response_type") !== "code") return Response.redirect(back({ error: "unsupported_response_type" }), 302);
@@ -159,7 +187,7 @@ async function approve(req, env, H) {
   if (!user) return oauthError("login_required", "Sign in to instApped first.", 401);
   const b = await req.json().catch(() => ({}));
   const client = await resolveClient(env, H, b.client_id);
-  if (!client || !client.redirects.includes(String(b.redirect_uri || ""))) return oauthError("invalid_client", "The app asking to connect couldn't be identified.");
+  if (!client || !allowsRedirect(client, b.redirect_uri)) return oauthError("invalid_client", "The app asking to connect couldn't be identified.");
   if (!/^[A-Za-z0-9_-]{43,128}$/.test(String(b.code_challenge || ""))) return oauthError("invalid_request", "The request is missing its check code.");
   const profile = await H.readRecord(env, "profiles", user.id);
   const code = await H.sign(env, { typ: "mcp-code", sub: user.id, v: profile.token_v || 0, mv: profile.mcp_v || 0, c: await sha256url(client.id), ru: b.redirect_uri, ch: b.code_challenge, n: client.name, exp: nowSec() + CODE_TTL });

@@ -6,11 +6,16 @@ import assert from "node:assert/strict";
 import { webcrypto, createHash } from "node:crypto";
 
 const files = new Map();
+const CLAUDE_ID = "https://claude.ai/oauth/mcp-oauth-client-metadata", CLAUDE_CB = "https://claude.ai/api/mcp/auth_callback";
+const GPT_ID = "https://chatgpt.com/oauth/J6q1test/client-metadata.json", GPT_CB = "https://chatgpt.com/connector_platform_oauth_redirect";
+const GPT_BLOCKED_ID = "https://chatgpt.com/oauth/J6q1blocked/client-metadata.json";
 let shaN = 0;
 const gh = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 globalThis.fetch = async (input, init = {}) => {
   const u = new URL(typeof input === "string" ? input : input.url);
   const method = (init.method || "GET").toUpperCase();
+  // Cloudflare Workers refuse redirect: "error" unless a compatibility flag is on; behave the same here.
+  if (init.redirect === "error") throw new TypeError('Invalid redirect value. Use "follow" or "manual". To use "error", enable the fetch_redirect_error compatibility flag.');
   if (u.hostname === "api.github.com") {
     const m = u.pathname.match(/^\/repos\/[^/]+\/[^/]+\/(contents|git\/trees)\/(.*)$/);
     if (m && m[1] === "git/trees") return gh({ tree: [...files].map(([path, f]) => ({ type: "blob", path, sha: f.sha })) });
@@ -21,6 +26,11 @@ globalThis.fetch = async (input, init = {}) => {
     if (method === "DELETE") { files.delete(path); return gh({}); }
   }
   if (u.href === "https://client.test/oauth/meta.json") return gh({ client_id: u.href, client_name: "Test AI", redirect_uris: ["https://client.test/callback"] });
+  // Claude's real client ID metadata document (as served by claude.ai on Jan 2, 2027).
+  if (u.href === CLAUDE_ID) return gh({ client_id: CLAUDE_ID, client_name: "Claude", client_uri: "https://claude.ai", redirect_uris: [CLAUDE_CB], grant_types: ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:jwt-bearer"], response_types: ["code"], token_endpoint_auth_method: "none" });
+  if (u.href === GPT_ID) return gh({ client_id: GPT_ID, client_name: "ChatGPT", redirect_uris: [GPT_CB] });
+  if (u.href === GPT_BLOCKED_ID) return new Response("<html>Just a moment...</html>", { status: 403, headers: { "content-type": "text/html" } });
+  if (u.href === "https://moved.test/meta.json") return new Response(null, { status: 302, headers: { location: "https://elsewhere.test/meta.json" } });
   if (u.href === "https://evil.test/meta.json") return gh({ client_id: "https://other.test/meta.json", redirect_uris: ["https://evil.test/cb"] });
   throw new Error("unexpected fetch " + u);
 };
@@ -120,6 +130,50 @@ test("a client ID metadata document works, and a mismatched one doesn't", async 
   assert.match(pg.text, /Connect Test AI to instApped\?/);
   const bad = await call("/community/oauth/authorize?" + new URLSearchParams({ ...Object.fromEntries(q), client_id: "https://evil.test/meta.json", redirect_uri: "https://evil.test/cb" }));
   assert.match(bad.text, /couldn't be identified/);
+});
+
+async function connectWith(id, cb, name) {
+  const q = new URLSearchParams({ response_type: "code", client_id: id, redirect_uri: cb, code_challenge: challenge, code_challenge_method: "S256", state: "s-" + name, scope: "builder", resource: ORIGIN + "/community/mcp" });
+  const pg = await call("/community/oauth/authorize?" + q);
+  assert.equal(pg.status, 200, name);
+  assert.match(pg.text, new RegExp("Connect " + name + " to instApped\\?"), name + " is identified");
+  const ok = await call("/community/oauth/approve", { method: "POST", token: A, body: { client_id: id, redirect_uri: cb, code_challenge: challenge, state: "s-" + name } });
+  assert.equal(ok.status, 200, name + " approve");
+  const back = new URL(ok.json.redirect);
+  assert.equal(back.origin + back.pathname, cb);
+  const t = await call("/community/oauth/token", { method: "POST", form: { grant_type: "authorization_code", code: back.searchParams.get("code"), redirect_uri: cb, client_id: id, code_verifier: verifier, resource: ORIGIN + "/community/mcp" } });
+  assert.equal(t.status, 200, name + " token"); assert.ok(t.json.access_token);
+  const init = await rpc(t.json.access_token, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name, version: "1" } });
+  assert.equal(init.status, 200, name + " MCP");
+}
+
+test("Claude connects with its client ID metadata document", async () => {
+  await connectWith(CLAUDE_ID, CLAUDE_CB, "Claude");
+});
+
+test("ChatGPT connects with its client ID metadata document", async () => {
+  await connectWith(GPT_ID, GPT_CB, "ChatGPT");
+});
+
+test("ChatGPT still connects when chatgpt.com turns away the server's request, but only back to chatgpt.com", async () => {
+  await connectWith(GPT_BLOCKED_ID, GPT_CB, "ChatGPT");
+  const q = { response_type: "code", client_id: GPT_BLOCKED_ID, code_challenge: challenge, code_challenge_method: "S256" };
+  const evil = await call("/community/oauth/authorize?" + new URLSearchParams({ ...q, redirect_uri: "https://evil.test/cb" }));
+  assert.match(evil.text, /return address doesn't match/);
+  const lookalike = await call("/community/oauth/authorize?" + new URLSearchParams({ ...q, redirect_uri: "https://chatgpt.com.evil.test/cb" }));
+  assert.match(lookalike.text, /return address doesn't match/);
+  const none = await call("/community/oauth/authorize?" + new URLSearchParams(q));
+  assert.match(none.text, /return address doesn't match/, "no return address given");
+  const approveEvil = await call("/community/oauth/approve", { method: "POST", token: A, body: { client_id: GPT_BLOCKED_ID, redirect_uri: "https://evil.test/cb", code_challenge: challenge } });
+  assert.equal(approveEvil.json.error, "invalid_client");
+  const unknown = await call("/community/oauth/authorize?" + new URLSearchParams({ ...q, client_id: "https://unknown.test/blocked.json", redirect_uri: "https://unknown.test/cb" }));
+  assert.match(unknown.text, /couldn't be identified/, "an unknown app whose document can't be read is refused");
+});
+
+test("a client ID metadata document that redirects is refused", async () => {
+  const q = new URLSearchParams({ response_type: "code", client_id: "https://moved.test/meta.json", redirect_uri: "https://moved.test/cb", code_challenge: challenge, code_challenge_method: "S256" });
+  const pg = await call("/community/oauth/authorize?" + q);
+  assert.match(pg.text, /couldn't be identified/);
 });
 
 test("the MCP server answers and lists its tools", async () => {

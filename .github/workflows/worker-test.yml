@@ -22,8 +22,12 @@ jobs:
         with:
           node-version: "22"
       - name: Check Worker JavaScript
-        run: node --check worker/src/index.js && node --check worker/src/builder.js && node --check worker/src/mcp.js
+        run: node --check worker/src/index.js && node --check worker/src/builder.js && node --check worker/src/mcp.js && node --check worker/src/aster-connect.js
       - name: Builder API (projects, sharing, versions, builds, Community, AI keys)
         run: node --test worker/test/builder.test.mjs
       - name: instApped connector (OAuth sign-in and MCP tools for Claude and ChatGPT)
         run: node --test worker/test/connector.test.mjs
+      - name: Install workerd (Cloudflare's Workers runtime)
+        run: npm install --no-save --prefix "$RUNNER_TEMP/workerd" workerd@1.20261229.1
+      - name: instApped connector sign-in in the Workers runtime
+        run: WORKERD="$RUNNER_TEMP/workerd/node_modules/.bin/workerd" node --test worker/test/workerd.test.mjs
