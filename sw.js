@@ -1,6 +1,6 @@
 /* instApped Community: offline shell (network first, cached copy when offline) and push notifications. */
-const CACHE = "ic-shell-v5";
-const SHELL = ["./", "./index.html", "./community-client.js", "./manifest.webmanifest", "./instapped-icon-96.png", "./instapped-icon-256.png"];
+const CACHE = "ic-shell-v6";
+const SHELL = ["./", "./index.html", "./community-client.js", "./manifest.webmanifest", "./instapped-icon-96.png", "./instapped-icon-256.png", "./instapped-bg.webp"];
 const SCOPE = () => self.registration.scope;
 const API = () => (new URL(SCOPE()).hostname === "instapped.com" ? SCOPE().replace(/\/$/, "") : "https://instapped-community-api.nolealtohka.workers.dev") + "/api/";
 
